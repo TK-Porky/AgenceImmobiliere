@@ -1,0 +1,30 @@
+# Maven
+target/
+*.war
+*.ear
+*.jar
+
+# IDE - IntelliJ
+.idea/
+*.iml
+out/
+
+# IDE - VS Code
+.vscode/
+
+# IDE - Eclipse
+.metadata/
+.classpath
+.project
+.settings/
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Logs
+*.log
+
+# Temp
+temp/
+tmp/

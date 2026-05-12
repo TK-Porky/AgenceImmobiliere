@@ -1,0 +1,55 @@
+package cm.agence.servlet;
+
+import cm.agence.dao.ProprietaireDAO;
+import cm.agence.entity.Proprietaire;
+import jakarta.ejb.EJB;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+
+@WebServlet("/servlet/proprietaires")
+public class ProprietaireServlet extends HttpServlet {
+
+    @EJB private ProprietaireDAO proprietaireDAO;
+
+    @Override
+    protected void doGet(HttpServletRequest req, HttpServletResponse resp) 
+            throws ServletException, IOException {
+        String action = req.getParameter("action");
+        
+        if ("edit".equals(action)) {
+            Long id = Long.parseLong(req.getParameter("id"));
+            req.setAttribute("proprietaire", proprietaireDAO.findById(id));
+            req.getRequestDispatcher("/views/proprietaires/form.jsp").forward(req, resp);
+            return;
+        }
+
+        req.setAttribute("proprietaires", proprietaireDAO.findAll());
+        req.getRequestDispatcher("/views/proprietaires/list.jsp").forward(req, resp);
+    }
+
+    @Override
+    protected void doPost(HttpServletRequest req, HttpServletResponse resp) 
+            throws ServletException, IOException {
+        String idStr = req.getParameter("id");
+        Proprietaire p = (idStr == null || idStr.isEmpty()) ? new Proprietaire() : proprietaireDAO.findById(Long.parseLong(idStr));
+        
+        p.setNom(req.getParameter("nom"));
+        p.setPrenom(req.getParameter("prenom"));
+        p.setEmail(req.getParameter("email"));
+        p.setTelephone(req.getParameter("telephone"));
+        p.setNumPiece(req.getParameter("numPiece"));
+        p.setAdresse(req.getParameter("adresse"));
+
+        if (p.getId() == null) {
+            proprietaireDAO.save(p);
+        } else {
+            proprietaireDAO.update(p);
+        }
+
+        resp.sendRedirect(req.getContextPath() + "/servlet/proprietaires?success=1");
+    }
+}
