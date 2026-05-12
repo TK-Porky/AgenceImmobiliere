@@ -27,6 +27,9 @@ public class BienImmobilierDAO extends GenericDAO<BienImmobilier, Long> {
     }
 
     public long countByStatut(StatutBien statut) {
+        if (statut == null) {
+            return em.createQuery("SELECT COUNT(b) FROM BienImmobilier b", Long.class).getSingleResult();
+        }
         return em.createQuery(
             "SELECT COUNT(b) FROM BienImmobilier b WHERE b.statut = :statut", Long.class)
             .setParameter("statut", statut)

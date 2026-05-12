@@ -1,5 +1,6 @@
 <%@ tag description="Layout principal" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
 <%@ attribute name="title" required="true" %>
 <%@ attribute name="activeMenu" required="false" %>
 <!DOCTYPE html>
@@ -294,7 +295,7 @@
         <div class="icon-wrap"><span>🏘</span></div>
         <div>
             <h1>Agence Immo</h1>
-            <p>ICT 423 — Jakarta EE</p>
+            <p>ICT 318 — Jakarta EE</p>
         </div>
     </div>
 
@@ -318,7 +319,7 @@
         </a>
         <a href="${pageContext.request.contextPath}/servlet/locataires"
            class="nav-link ${activeMenu=='locataires'?'active':''}">
-            <span class="icon">🧑‍💼</span> Locataires
+            <span class="icon">🧑</span> Locataires
         </a>
         <a href="${pageContext.request.contextPath}/servlet/contrats"
            class="nav-link ${activeMenu=='contrats'?'active':''}">
@@ -343,7 +344,7 @@
     </nav>
 
     <div class="sidebar-footer">
-        ICT 423 — Groupes de 3 · Licence 3
+        ICT 318 — Groupes de 14 · Licence 3
     </div>
 </aside>
 
@@ -355,9 +356,9 @@
     <c:if test="${not empty sessionScope.user}">
         <div class="topbar-user">
             <div class="avatar">
-                ${fn:substring(sessionScope.user.login, 0, 2)}
+                ${fn:substring(sessionScope.user, 0, 2)}
             </div>
-            ${sessionScope.user.login}
+            ${sessionScope.user}
             <a href="${pageContext.request.contextPath}/logout"
                style="margin-left:8px; font-size:12px; color:var(--gray-400);">
                Déconnexion

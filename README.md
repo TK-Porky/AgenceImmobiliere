@@ -41,7 +41,9 @@ Copiez le fichier généré `AgenceImmobiliere-Ear/target/AgenceImmobiliere-Ear-
 L'application sera accessible à l'adresse : `http://localhost:8080/agence`
 
 ## 🔐 Sécurité
-Un `SecurityFilter` est en place. Identifiant par défaut (à implémenter en DB) : `admin@agence.cm`.
+Un `SecurityFilter` est en place.
+- Identifiant par défaut (à implémenter en DB) : `admin@agence.cm`. 
+- Mot de passe : `admin`.
 Les mots de passe sont hachés via BCrypt.
 
 ---

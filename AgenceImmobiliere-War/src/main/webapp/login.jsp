@@ -1,5 +1,5 @@
-<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -87,12 +87,13 @@
         <div class="login-logo">
             <div class="icon">🏘</div>
             <h1>Agence Immobilière</h1>
-            <p>ICT 423 — Jakarta EE / WildFly</p>
+            <p>Groupe 14 - Jakarta EE / WildFly</p>
         </div>
 
         <c:if test="${not empty error}">
             <div class="alert-danger">❌ ${error}</div>
         </c:if>
+        
         <c:if test="${not empty success}">
             <div style="background:#EAF3DE;color:#3B6D11;padding:.6rem .85rem;border-radius:8px;font-size:13px;margin-bottom:1rem;border-left:3px solid #3B6D11;">
                 ✅ ${success}

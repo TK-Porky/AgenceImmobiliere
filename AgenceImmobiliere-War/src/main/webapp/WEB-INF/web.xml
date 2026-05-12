@@ -7,6 +7,20 @@
 
     <display-name>AgenceImmobiliere</display-name>
 
+    <!-- Définition de la DataSource pour éviter de configurer standalone.xml -->
+    <data-source>
+        <name>java:app/AgenceDS</name>
+        <class-name>com.mysql.cj.jdbc.MysqlDataSource</class-name>
+        <url>jdbc:mysql://localhost:3306/agence_immobiliere?createDatabaseIfNotExist=true</url>
+        <user>root</user>
+        <password></password>
+        <!-- Propriétés spécifiques MySQL -->
+        <property>
+            <name>serverTimezone</name>
+            <value>UTC</value>
+        </property>
+    </data-source>
+
     <!-- ===== PAGE DE BIENVENUE ===== -->
     <welcome-file-list>
         <welcome-file>login.jsp</welcome-file>
