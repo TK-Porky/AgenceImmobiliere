@@ -59,7 +59,7 @@ public class RapportServlet extends HttpServlet {
         }
 
         // ── Rapport occupation (page + exports) ────────────────
-        if ("occupation".equals(action) || "occupation".equals(type)) {
+        if ("occupation".equals(action) || "occupationPdf".equals(action) || "occupation".equals(type)) {
             handleOccupation(req, resp, export);
             return;
         }
@@ -89,9 +89,9 @@ public class RapportServlet extends HttpServlet {
 
         List<BienImmobilier> biens;
         if (statutParam != null && !statutParam.isBlank()) {
-            biens = bienDAO.findByStatut(StatutBien.valueOf(statutParam));
+            biens = bienDAO.findByStatutWithProprietaire(StatutBien.valueOf(statutParam));
         } else {
-            biens = bienDAO.findAll();
+            biens = bienDAO.findAllWithProprietaire();
         }
         if (typeBienParam != null && !typeBienParam.isBlank()) {
             biens = biens.stream()

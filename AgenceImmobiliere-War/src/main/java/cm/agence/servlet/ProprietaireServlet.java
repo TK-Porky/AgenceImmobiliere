@@ -22,7 +22,7 @@ public class ProprietaireServlet extends HttpServlet {
         String action = req.getParameter("action");
 
         if ("csv".equals(req.getParameter("export"))) {
-            CsvExporter.exportProprietaires(proprietaireDAO.findAll(), resp);
+            CsvExporter.exportProprietaires(proprietaireDAO.findAllWithBiens(), resp);
             return;
         }
         

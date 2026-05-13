@@ -267,16 +267,19 @@ public class RapportPdfGenerator {
             alt = !alt;
 
             addTableCell(table, b.getReference(),      rowBg);
-            addTableCell(table, b.getTypeBien().name(), rowBg);
+            addTableCell(table, b.getTypeBien() != null ? b.getTypeBien().name() : "—", rowBg);
             addTableCell(table,
-                b.getAdresse() + (b.getQuartier() != null
+                b.getAdresse() + (b.getQuartier() != null && !b.getQuartier().isBlank()
                         ? " (" + b.getQuartier() + ")" : ""), rowBg);
             addTableCell(table,
                 b.getSuperficieM2() != null ? b.getSuperficieM2() + " m²" : "—", rowBg);
             addTableCell(table, formatFcfa(b.getLoyerMensuelFcfa()), rowBg);
-            addTableCell(table,
-                b.getProprietaire().getNom() + " "
-                        + b.getProprietaire().getPrenom(), rowBg);
+            
+            String propName = "—";
+            if (b.getProprietaire() != null) {
+                propName = b.getProprietaire().getNom() + " " + b.getProprietaire().getPrenom();
+            }
+            addTableCell(table, propName, rowBg);
 
             // Statut coloré
             String statutLabel = b.getStatut().name();

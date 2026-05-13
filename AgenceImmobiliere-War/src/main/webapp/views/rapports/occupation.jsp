@@ -11,7 +11,7 @@
             <p>${fn:length(biens)} bien(s) analysé(s)</p>
         </div>
         <div style="display:flex; gap:.5rem;">
-            <a href="${pageContext.request.contextPath}/servlet/rapports?action=occupationPdf"
+            <a href="${pageContext.request.contextPath}/servlet/rapports?type=occupation&export=pdf"
                class="btn btn-accent" target="_blank">📄 Rapport PDF</a>
             <button onclick="window.print()" class="btn btn-ghost">🖨 Imprimer</button>
         </div>

@@ -3,7 +3,9 @@ package cm.agence.util;
 import cm.agence.entity.*;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.io.OutputStreamWriter;
 import java.io.PrintWriter;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 public class CsvExporter {
@@ -13,7 +15,7 @@ public class CsvExporter {
             List<Proprietaire> list, HttpServletResponse resp) throws IOException {
 
         setCsvHeaders(resp, "proprietaires.csv");
-        PrintWriter pw = resp.getWriter();
+        PrintWriter pw = new PrintWriter(new OutputStreamWriter(resp.getOutputStream(), StandardCharsets.UTF_8));
         pw.println("ID;Nom;Prénom;Téléphone;Email;N° Pièce;Adresse;Nb Biens");
         for (Proprietaire p : list) {
             pw.printf("%d;%s;%s;%s;%s;%s;%s;%d%n",
@@ -35,7 +37,7 @@ public class CsvExporter {
             List<Locataire> list, HttpServletResponse resp) throws IOException {
 
         setCsvHeaders(resp, "locataires.csv");
-        PrintWriter pw = resp.getWriter();
+        PrintWriter pw = new PrintWriter(new OutputStreamWriter(resp.getOutputStream(), StandardCharsets.UTF_8));
         pw.println("ID;Nom;Prénom;Téléphone;Email;N° Pièce;Profession;Caution (FCFA)");
         for (Locataire l : list) {
             pw.printf("%d;%s;%s;%s;%s;%s;%s;%s%n",
@@ -57,7 +59,7 @@ public class CsvExporter {
             List<BienImmobilier> list, HttpServletResponse resp) throws IOException {
 
         setCsvHeaders(resp, "biens_immobiliers.csv");
-        PrintWriter pw = resp.getWriter();
+        PrintWriter pw = new PrintWriter(new OutputStreamWriter(resp.getOutputStream(), StandardCharsets.UTF_8));
         pw.println("ID;Référence;Type;Adresse;Quartier;Superficie (m²);" +
                    "Loyer (FCFA);Propriétaire;Statut");
         for (BienImmobilier b : list) {
@@ -81,7 +83,7 @@ public class CsvExporter {
             List<ContratBail> list, HttpServletResponse resp) throws IOException {
 
         setCsvHeaders(resp, "contrats_bail.csv");
-        PrintWriter pw = resp.getWriter();
+        PrintWriter pw = new PrintWriter(new OutputStreamWriter(resp.getOutputStream(), StandardCharsets.UTF_8));
         pw.println("ID;Bien;Locataire;Date début;Date fin;" +
                    "Loyer (FCFA);Jour échéance;Statut");
         for (ContratBail c : list) {
@@ -104,7 +106,7 @@ public class CsvExporter {
             List<PaiementLoyer> list, HttpServletResponse resp) throws IOException {
 
         setCsvHeaders(resp, "paiements_loyer.csv");
-        PrintWriter pw = resp.getWriter();
+        PrintWriter pw = new PrintWriter(new OutputStreamWriter(resp.getOutputStream(), StandardCharsets.UTF_8));
         pw.println("ID;N° Quittance;Locataire;Bien;Mois;" +
                    "Montant (FCFA);Mode;Date paiement;Pénalité (FCFA)");
         for (PaiementLoyer p : list) {
@@ -129,7 +131,7 @@ public class CsvExporter {
             List<BienImmobilier> list, HttpServletResponse resp) throws IOException {
 
         setCsvHeaders(resp, "rapport_occupation.csv");
-        PrintWriter pw = resp.getWriter();
+        PrintWriter pw = new PrintWriter(new OutputStreamWriter(resp.getOutputStream(), StandardCharsets.UTF_8));
         pw.println("Référence;Type;Adresse;Quartier;" +
                    "Loyer (FCFA);Propriétaire;Locataire actuel;Statut");
         for (BienImmobilier b : list) {
@@ -163,7 +165,7 @@ public class CsvExporter {
             List<Object[]> rows, HttpServletResponse resp) throws IOException {
 
         setCsvHeaders(resp, "loyers_mensuels.csv");
-        PrintWriter pw = resp.getWriter();
+        PrintWriter pw = new PrintWriter(new OutputStreamWriter(resp.getOutputStream(), StandardCharsets.UTF_8));
         pw.println("Mois;Nb paiements;Total collecté (FCFA);Total attendu (FCFA);" +
                    "Écart (FCFA);Taux (%)");
         for (Object[] row : rows) {

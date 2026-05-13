@@ -19,6 +19,13 @@ public class BienImmobilierDAO extends GenericDAO<BienImmobilier, Long> {
             .getResultList();
     }
 
+    public List<BienImmobilier> findByStatutWithProprietaire(StatutBien statut) {
+        return em.createQuery(
+            "SELECT b FROM BienImmobilier b JOIN FETCH b.proprietaire WHERE b.statut = :statut", BienImmobilier.class)
+            .setParameter("statut", statut)
+            .getResultList();
+    }
+
     public List<BienImmobilier> findByProprietaire(Long proprietaireId) {
         return em.createQuery(
             "SELECT b FROM BienImmobilier b WHERE b.proprietaire.id = :pid", BienImmobilier.class)
@@ -41,5 +48,11 @@ public class BienImmobilierDAO extends GenericDAO<BienImmobilier, Long> {
         Long count = em.createQuery(
             "SELECT COUNT(b) FROM BienImmobilier b", Long.class).getSingleResult();
         return String.format("IMM-%04d", count + 1);
+    }
+
+    public List<BienImmobilier> findAllWithProprietaire() {
+        return em.createQuery(
+            "SELECT b FROM BienImmobilier b JOIN FETCH b.proprietaire", BienImmobilier.class)
+            .getResultList();
     }
 }

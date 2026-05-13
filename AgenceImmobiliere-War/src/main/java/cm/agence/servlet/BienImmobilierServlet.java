@@ -34,7 +34,7 @@ public class BienImmobilierServlet extends HttpServlet {
             throws ServletException, IOException {
         
         if ("csv".equals(req.getParameter("export"))) {
-            CsvExporter.exportBiens(bienDAO.findAll(), resp);
+            CsvExporter.exportBiens(bienDAO.findAllWithProprietaire(), resp);
             return;
         }
 
