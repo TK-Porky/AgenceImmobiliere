@@ -5,11 +5,17 @@
 
 <t:layout title="Propriétaires" activeMenu="proprietaires">
 
-    <c:if test="${not empty success}">
-        <div class="alert alert-success">✅ ${success}</div>
+    <c:if test="${param.success == '1'}">
+        <div class="alert alert-success">✅ Propriétaire enregistré avec succès</div>
     </c:if>
-    <c:if test="${not empty error}">
-        <div class="alert alert-danger">❌ ${error}</div>
+    <c:if test="${param.success == 'deleted'}">
+        <div class="alert alert-success">🗑 Propriétaire supprimé avec succès</div>
+    </c:if>
+    <c:if test="${param.error == 'constraint'}">
+        <div class="alert alert-danger">❌ Impossible de supprimer : ce propriétaire possède encore des biens immobiliers enregistrés.</div>
+    </c:if>
+    <c:if test="${param.error == 'save'}">
+        <div class="alert alert-danger">❌ Erreur lors de l'enregistrement des données.</div>
     </c:if>
 
     <div class="page-header">
@@ -129,7 +135,8 @@
                                                 <input type="hidden" name="id"     value="${p.id}"/>
                                                 <button type="submit"
                                                         class="btn btn-danger btn-sm"
-                                                        ${fn:length(p.biens) > 0 ? 'disabled title="Propriétaire lié à des biens"' : ''}>
+                                                        style="${fn:length(p.biens) > 0 ? 'opacity:0.5; cursor:not-allowed;' : ''}"
+                                                        ${fn:length(p.biens) > 0 ? 'disabled title="🚫 Impossible de supprimer : ce propriétaire possède encore des biens."' : ''}>
                                                     🗑
                                                 </button>
                                             </form>

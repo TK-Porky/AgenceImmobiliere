@@ -49,6 +49,24 @@ public class LocataireServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) 
             throws ServletException, IOException {
+        
+        String action = req.getParameter("action");
+        
+        // --- GESTION DE LA SUPPRESSION ---
+        if ("delete".equals(action)) {
+            String idStr = req.getParameter("id");
+            if (idStr != null && !idStr.isEmpty()) {
+                try {
+                    locataireDAO.delete(Long.parseLong(idStr));
+                    resp.sendRedirect(req.getContextPath() + "/servlet/locataires?success=deleted");
+                } catch (Exception e) {
+                    resp.sendRedirect(req.getContextPath() + "/servlet/locataires?error=constraint");
+                }
+            }
+            return;
+        }
+
+        // --- AJOUT / MODIFICATION ---
         String idStr = req.getParameter("id");
         Locataire l = (idStr == null || idStr.isEmpty()) ? new Locataire() : locataireDAO.findById(Long.parseLong(idStr));
         
@@ -64,12 +82,15 @@ public class LocataireServlet extends HttpServlet {
             l.setCautionVersee(new BigDecimal(caution));
         }
 
-        if (l.getId() == null) {
-            locataireDAO.save(l);
-        } else {
-            locataireDAO.update(l);
+        try {
+            if (l.getId() == null) {
+                locataireDAO.save(l);
+            } else {
+                locataireDAO.update(l);
+            }
+            resp.sendRedirect(req.getContextPath() + "/servlet/locataires?success=1");
+        } catch (Exception e) {
+            resp.sendRedirect(req.getContextPath() + "/servlet/locataires?error=save");
         }
-
-        resp.sendRedirect(req.getContextPath() + "/servlet/locataires?success=1");
     }
 }

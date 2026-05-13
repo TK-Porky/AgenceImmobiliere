@@ -5,11 +5,14 @@
 
 <t:layout title="Contrats de bail" activeMenu="contrats">
 
-    <c:if test="${not empty success}">
-        <div class="alert alert-success">✅ ${success}</div>
+    <c:if test="${param.success == '1'}">
+        <div class="alert alert-success">✅ Contrat enregistré avec succès</div>
     </c:if>
-    <c:if test="${not empty error}">
-        <div class="alert alert-danger">❌ ${error}</div>
+    <c:if test="${param.success == 'deleted'}">
+        <div class="alert alert-success">🗑 Contrat supprimé avec succès</div>
+    </c:if>
+    <c:if test="${param.error == 'constraint'}">
+        <div class="alert alert-danger">❌ Impossible de supprimer : ce contrat possède des paiements enregistrés.</div>
     </c:if>
 
     <div class="page-header">
@@ -140,7 +143,7 @@
                                         <div class="td-actions">
                                             <a href="${pageContext.request.contextPath}/servlet/contrats?action=edit&id=${c.id}"
                                                class="btn btn-ghost btn-sm">✏️ Modifier</a>
-                                            <a href="${pageContext.request.contextPath}/servlet/rapports?action=contratPdf&id=${c.id}"
+                                            <a href="${pageContext.request.contextPath}/servlet/rapports?type=contrat&export=pdf&id=${c.id}"
                                                class="btn btn-accent btn-sm"
                                                target="_blank">📄 PDF</a>
                                             <form method="post"
@@ -151,7 +154,8 @@
                                                 <input type="hidden" name="id"     value="${c.id}"/>
                                                 <button type="submit"
                                                         class="btn btn-danger btn-sm"
-                                                        ${c.statut == 'ACTIF' ? 'disabled title="Contrat actif — résiliez-le d\'abord"' : ''}>
+                                                        style="${c.statut == 'ACTIF' ? 'opacity:0.5; cursor:not-allowed;' : ''}"
+                                                        ${c.statut == 'ACTIF' ? 'disabled title="🚫 Impossible de supprimer un contrat ACTIF. Résiliez-le d\'abord."' : ''}>
                                                     🗑
                                                 </button>
                                             </form>

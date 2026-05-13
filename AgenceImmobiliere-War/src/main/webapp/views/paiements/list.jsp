@@ -157,7 +157,7 @@
                                     </td>
                                     <td>
                                         <div class="td-actions">
-                                            <a href="${pageContext.request.contextPath}/servlet/paiements?action=quittance&id=${p.id}"
+                                            <a href="${pageContext.request.contextPath}/servlet/rapports?type=quittance&export=pdf&id=${p.id}"
                                                class="btn btn-accent btn-sm"
                                                target="_blank">📄 Quittance</a>
                                             <form method="post"

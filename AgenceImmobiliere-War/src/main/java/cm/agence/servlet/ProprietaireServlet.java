@@ -48,6 +48,25 @@ public class ProprietaireServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) 
             throws ServletException, IOException {
+        
+        String action = req.getParameter("action");
+        
+        // --- GESTION DE LA SUPPRESSION ---
+        if ("delete".equals(action)) {
+            String idStr = req.getParameter("id");
+            if (idStr != null && !idStr.isEmpty()) {
+                try {
+                    proprietaireDAO.delete(Long.parseLong(idStr));
+                    resp.sendRedirect(req.getContextPath() + "/servlet/proprietaires?success=deleted");
+                } catch (Exception e) {
+                    // Erreur typique : Violation de contrainte d'intégrité (biens liés)
+                    resp.sendRedirect(req.getContextPath() + "/servlet/proprietaires?error=constraint");
+                }
+            }
+            return;
+        }
+
+        // --- AJOUT / MODIFICATION ---
         String idStr = req.getParameter("id");
         Proprietaire p = (idStr == null || idStr.isEmpty()) ? new Proprietaire() : proprietaireDAO.findById(Long.parseLong(idStr));
         
@@ -58,12 +77,15 @@ public class ProprietaireServlet extends HttpServlet {
         p.setNumPiece(req.getParameter("numPiece"));
         p.setAdresse(req.getParameter("adresse"));
 
-        if (p.getId() == null) {
-            proprietaireDAO.save(p);
-        } else {
-            proprietaireDAO.update(p);
+        try {
+            if (p.getId() == null) {
+                proprietaireDAO.save(p);
+            } else {
+                proprietaireDAO.update(p);
+            }
+            resp.sendRedirect(req.getContextPath() + "/servlet/proprietaires?success=1");
+        } catch (Exception e) {
+            resp.sendRedirect(req.getContextPath() + "/servlet/proprietaires?error=save");
         }
-
-        resp.sendRedirect(req.getContextPath() + "/servlet/proprietaires?success=1");
     }
 }

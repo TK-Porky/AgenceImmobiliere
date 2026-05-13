@@ -36,4 +36,16 @@ public class ContratBailDAO extends GenericDAO<ContratBail, Long> {
             .setParameter("limite", limite)
             .getResultList();
     }
+
+    public ContratBail findByIdWithDetails(Long id) {
+        try {
+            return em.createQuery(
+                "SELECT c FROM ContratBail c JOIN FETCH c.locataire JOIN FETCH c.bien JOIN FETCH c.bien.proprietaire WHERE c.id = :id", 
+                ContratBail.class)
+                .setParameter("id", id)
+                .getSingleResult();
+        } catch (Exception e) {
+            return null;
+        }
+    }
 }

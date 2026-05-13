@@ -44,7 +44,6 @@ public class ContratBailServlet extends HttpServlet {
                 req.setAttribute("contrat", new ContratBail());
             }
             req.setAttribute("locataires", locataireDAO.findAll());
-            // Pour un nouveau contrat, on n'affiche que les biens disponibles
             req.setAttribute("biensDisponibles", bienDAO.findByStatut(StatutBien.DISPONIBLE));
             req.getRequestDispatcher("/views/contrats/form.jsp").forward(req, resp);
             return;
@@ -58,6 +57,23 @@ public class ContratBailServlet extends HttpServlet {
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) 
             throws ServletException, IOException {
         
+        String action = req.getParameter("action");
+
+        // --- GESTION DE LA SUPPRESSION ---
+        if ("delete".equals(action)) {
+            String idStr = req.getParameter("id");
+            if (idStr != null && !idStr.isEmpty()) {
+                try {
+                    contratDAO.delete(Long.parseLong(idStr));
+                    resp.sendRedirect(req.getContextPath() + "/servlet/contrats?success=deleted");
+                } catch (Exception e) {
+                    resp.sendRedirect(req.getContextPath() + "/servlet/contrats?error=constraint");
+                }
+            }
+            return;
+        }
+
+        // --- AJOUT / MODIFICATION ---
         String idStr = req.getParameter("id");
         ContratBail c = (idStr == null || idStr.isEmpty()) ? new ContratBail() : contratDAO.findById(Long.parseLong(idStr));
         
@@ -97,7 +113,6 @@ public class ContratBailServlet extends HttpServlet {
             if (bienIdStr != null && !bienIdStr.isEmpty()) {
                 c.setBien(bienDAO.findById(Long.parseLong(bienIdStr)));
                 
-                // Si c'est un nouveau contrat, on passe le bien en statut LOUE
                 if (c.getId() == null) {
                     c.getBien().setStatut(StatutBien.LOUE);
                     bienDAO.update(c.getBien());

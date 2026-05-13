@@ -95,7 +95,7 @@
                         ${empty contrat.id ? '✅ Créer le contrat' : '💾 Mettre à jour'}
                     </button>
                     <c:if test="${not empty contrat.id}">
-                        <a href="${pageContext.request.contextPath}/servlet/rapports?action=contratPdf&id=${contrat.id}"
+                        <a href="${pageContext.request.contextPath}/servlet/rapports?type=contrat&export=pdf&id=${contrat.id}"
                            class="btn btn-accent" target="_blank">📄 Générer PDF bail</a>
                     </c:if>
                     <a href="${pageContext.request.contextPath}/servlet/contrats"

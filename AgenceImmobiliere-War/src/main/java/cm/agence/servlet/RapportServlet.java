@@ -30,11 +30,15 @@ public class RapportServlet extends HttpServlet {
         String export = req.getParameter("export");
         String type   = req.getParameter("type");
 
+        // Harmonisation : action ou type peut être utilisé
+        String targetType = (type != null) ? type : action;
+        boolean isPdf = "pdf".equals(export) || (action != null && action.endsWith("Pdf"));
+
         // ── Quittance PDF ──────────────────────────────────────
-        if ("quittancePdf".equals(action)) {
+        if ("quittance".equals(targetType) && isPdf) {
             Long id = parseLong(req.getParameter("id"));
-            PaiementLoyer p = paiementDAO.findById(id);
-            if (p == null) { resp.sendError(404); return; }
+            PaiementLoyer p = paiementDAO.findByIdWithDetails(id);
+            if (p == null) { resp.sendError(404, "Paiement non trouvé"); return; }
             try {
                 sendPdf(resp, RapportPdfGenerator.genererQuittance(p),
                         "quittance-" + p.getNumeroQuittance() + ".pdf");
@@ -45,10 +49,10 @@ public class RapportServlet extends HttpServlet {
         }
 
         // ── Contrat de bail PDF ────────────────────────────────
-        if ("contratPdf".equals(action)) {
+        if ("contrat".equals(targetType) && isPdf) {
             Long id = parseLong(req.getParameter("id"));
-            ContratBail c = contratDAO.findById(id);
-            if (c == null) { resp.sendError(404); return; }
+            ContratBail c = contratDAO.findByIdWithDetails(id);
+            if (c == null) { resp.sendError(404, "Contrat non trouvé"); return; }
             try {
                 sendPdf(resp, RapportPdfGenerator.genererContratBail(c),
                         "contrat-bail-" + c.getId() + ".pdf");
@@ -59,13 +63,13 @@ public class RapportServlet extends HttpServlet {
         }
 
         // ── Rapport occupation (page + exports) ────────────────
-        if ("occupation".equals(action) || "occupationPdf".equals(action) || "occupation".equals(type)) {
+        if ("occupation".equals(targetType)) {
             handleOccupation(req, resp, export);
             return;
         }
 
         // ── Rapport loyers mensuels (page + exports) ───────────
-        if ("loyers".equals(type) || "loyers".equals(action)) {
+        if ("loyers".equals(targetType)) {
             handleLoyers(req, resp, export);
             return;
         }
@@ -112,7 +116,7 @@ public class RapportServlet extends HttpServlet {
             return;
         }
 
-        if ("pdf".equals(export) || "occupationPdf".equals(req.getParameter("action"))) {
+        if ("pdf".equals(export)) {
             try {
                 byte[] pdf = RapportPdfGenerator.genererRapportOccupation(
                         biens, total, loues, disponibles, aVendre, enTravaux);

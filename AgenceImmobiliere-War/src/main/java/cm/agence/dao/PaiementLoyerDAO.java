@@ -66,4 +66,16 @@ public class PaiementLoyerDAO extends GenericDAO<PaiementLoyer, Long> {
 
         return query.getResultList();
     }
+
+    public PaiementLoyer findByIdWithDetails(Long id) {
+        try {
+            return em.createQuery(
+                "SELECT p FROM PaiementLoyer p JOIN FETCH p.contrat JOIN FETCH p.contrat.locataire JOIN FETCH p.contrat.bien WHERE p.id = :id", 
+                PaiementLoyer.class)
+                .setParameter("id", id)
+                .getSingleResult();
+        } catch (Exception e) {
+            return null;
+        }
+    }
 }
