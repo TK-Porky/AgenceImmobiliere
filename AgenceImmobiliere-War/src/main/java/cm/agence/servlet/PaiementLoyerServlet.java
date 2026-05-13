@@ -36,8 +36,12 @@ public class PaiementLoyerServlet extends HttpServlet {
                 resp.sendError(400, "ID manquant");
                 return;
             }
-            PaiementLoyer p = paiementDAO.findById(Long.parseLong(idStr));
+            PaiementLoyer p = paiementDAO.findByIdWithDetails(Long.parseLong(idStr));
             try {
+                if (p == null) {
+                    resp.sendError(404, "Paiement non trouvé");
+                    return;
+                }
                 byte[] pdf = QuittanceGenerator.genererQuittance(p);
                 resp.setContentType("application/pdf");
                 resp.setHeader("Content-Disposition",

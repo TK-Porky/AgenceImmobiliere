@@ -3,6 +3,8 @@ package cm.agence.servlet;
 import cm.agence.dao.BienImmobilierDAO;
 import cm.agence.dao.ContratBailDAO;
 import cm.agence.dao.LocataireDAO;
+import cm.agence.service.ContratBailService;
+import cm.agence.entity.BienImmobilier;
 import cm.agence.entity.ContratBail;
 import cm.agence.enums.StatutBien;
 import cm.agence.enums.StatutContrat;
@@ -16,11 +18,13 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 @WebServlet("/servlet/contrats")
 public class ContratBailServlet extends HttpServlet {
 
-    @EJB private ContratBailDAO contratDAO;
+    @EJB private ContratBailService contratService;
     @EJB private LocataireDAO locataireDAO;
     @EJB private BienImmobilierDAO bienDAO;
 
@@ -30,26 +34,38 @@ public class ContratBailServlet extends HttpServlet {
         String action = req.getParameter("action");
 
         if ("csv".equals(req.getParameter("export"))) {
-            CsvExporter.exportContrats(contratDAO.findAll(), resp);
+            CsvExporter.exportContrats(contratService.listerContrats(), resp);
             return;
         }
         
         if ("new".equals(action) || "edit".equals(action)) {
+            ContratBail contrat;
             if ("edit".equals(action)) {
                 String idStr = req.getParameter("id");
-                if (idStr != null && !idStr.isEmpty()) {
-                    req.setAttribute("contrat", contratDAO.findById(Long.parseLong(idStr)));
-                }
+                contrat = (idStr != null && !idStr.isEmpty()) ? contratService.trouverParId(Long.parseLong(idStr)) : null;
+                req.setAttribute("contrat", contrat);
             } else {
-                req.setAttribute("contrat", new ContratBail());
+                contrat = new ContratBail();
+                req.setAttribute("contrat", contrat);
             }
+            
             req.setAttribute("locataires", locataireDAO.findAll());
-            req.setAttribute("biensDisponibles", bienDAO.findByStatut(StatutBien.DISPONIBLE));
+            
+            List<BienImmobilier> dispos = new ArrayList<>(bienDAO.findByStatut(StatutBien.DISPONIBLE));
+            
+            if (contrat != null && contrat.getBien() != null) {
+                boolean alreadyIn = dispos.stream().anyMatch(b -> b.getId().equals(contrat.getBien().getId()));
+                if (!alreadyIn) {
+                    dispos.add(0, contrat.getBien());
+                }
+            }
+            
+            req.setAttribute("biensDisponibles", dispos);
             req.getRequestDispatcher("/views/contrats/form.jsp").forward(req, resp);
             return;
         }
 
-        req.setAttribute("contrats", contratDAO.findAll());
+        req.setAttribute("contrats", contratService.listerContrats());
         req.getRequestDispatcher("/views/contrats/list.jsp").forward(req, resp);
     }
 
@@ -59,12 +75,11 @@ public class ContratBailServlet extends HttpServlet {
         
         String action = req.getParameter("action");
 
-        // --- GESTION DE LA SUPPRESSION ---
         if ("delete".equals(action)) {
             String idStr = req.getParameter("id");
             if (idStr != null && !idStr.isEmpty()) {
                 try {
-                    contratDAO.delete(Long.parseLong(idStr));
+                    contratService.supprimerContrat(Long.parseLong(idStr));
                     resp.sendRedirect(req.getContextPath() + "/servlet/contrats?success=deleted");
                 } catch (Exception e) {
                     resp.sendRedirect(req.getContextPath() + "/servlet/contrats?error=constraint");
@@ -73,61 +88,31 @@ public class ContratBailServlet extends HttpServlet {
             return;
         }
 
-        // --- AJOUT / MODIFICATION ---
-        String idStr = req.getParameter("id");
-        ContratBail c = (idStr == null || idStr.isEmpty()) ? new ContratBail() : contratDAO.findById(Long.parseLong(idStr));
-        
         try {
-            c.setDateDebut(LocalDate.parse(req.getParameter("dateDebut")));
-            String dateFin = req.getParameter("dateFin");
-            if (dateFin != null && !dateFin.isEmpty()) {
-                c.setDateFin(LocalDate.parse(dateFin));
-            } else {
-                c.setDateFin(null);
-            }
+            String idStr = req.getParameter("id");
+            Long id = (idStr == null || idStr.isEmpty()) ? null : Long.parseLong(idStr);
             
-            String loyerStr = req.getParameter("loyerMensuelFcfa");
-            if (loyerStr != null && !loyerStr.isEmpty()) {
-                c.setLoyerMensuelFcfa(new BigDecimal(loyerStr));
-            }
-
+            LocalDate dateDebut = LocalDate.parse(req.getParameter("dateDebut"));
+            String dateFinStr = req.getParameter("dateFin");
+            LocalDate dateFin = (dateFinStr != null && !dateFinStr.isEmpty()) ? LocalDate.parse(dateFinStr) : null;
+            
+            BigDecimal loyer = new BigDecimal(req.getParameter("loyerMensuelFcfa"));
+            
             String jourEchStr = req.getParameter("jourEcheance");
-            if (jourEchStr != null && !jourEchStr.isEmpty()) {
-                c.setJourEcheance(Integer.parseInt(jourEchStr));
-            }
+            Integer jourEch = (jourEchStr != null && !jourEchStr.isEmpty()) ? Integer.parseInt(jourEchStr) : 5;
 
             String statutStr = req.getParameter("statut");
-            if (statutStr != null && !statutStr.isEmpty()) {
-                c.setStatut(StatutContrat.valueOf(statutStr));
-            } else {
-                c.setStatut(StatutContrat.ACTIF);
-            }
+            if (statutStr == null || statutStr.isEmpty()) statutStr = "ACTIF";
             
-            String locIdStr = req.getParameter("locataireId");
-            String bienIdStr = req.getParameter("bienId");
-            
-            if (locIdStr != null && !locIdStr.isEmpty()) {
-                c.setLocataire(locataireDAO.findById(Long.parseLong(locIdStr)));
-            }
-            
-            if (bienIdStr != null && !bienIdStr.isEmpty()) {
-                c.setBien(bienDAO.findById(Long.parseLong(bienIdStr)));
-                
-                if (c.getId() == null) {
-                    c.getBien().setStatut(StatutBien.LOUE);
-                    bienDAO.update(c.getBien());
-                }
-            }
+            Long locId = Long.parseLong(req.getParameter("locataireId"));
+            Long bienId = Long.parseLong(req.getParameter("bienId"));
 
-            if (c.getId() == null) {
-                contratDAO.save(c);
-            } else {
-                contratDAO.update(c);
-            }
+            contratService.enregistrerContrat(id, dateDebut, dateFin, loyer, jourEch, statutStr, locId, bienId);
 
             resp.sendRedirect(req.getContextPath() + "/servlet/contrats?success=1");
             
         } catch (Exception e) {
+            e.printStackTrace(); // Pour le debug
             resp.sendRedirect(req.getContextPath() + "/servlet/contrats?action=new&error=1");
         }
     }
