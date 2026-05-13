@@ -5,16 +5,25 @@ import cm.agence.dao.ProprietaireDAO;
 import cm.agence.entity.BienImmobilier;
 import cm.agence.enums.StatutBien;
 import cm.agence.enums.TypeBien;
+import cm.agence.util.CsvExporter;
 import jakarta.ejb.EJB;
 import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.MultipartConfig;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.Part;
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.util.List;
 
 @WebServlet("/servlet/biens")
+@MultipartConfig(
+    fileSizeThreshold = 1024 * 1024 * 1, // 1 MB
+    maxFileSize = 1024 * 1024 * 10,      // 10 MB
+    maxRequestSize = 1024 * 1024 * 15    // 15 MB
+)
 public class BienImmobilierServlet extends HttpServlet {
 
     @EJB private BienImmobilierDAO bienDAO;
@@ -23,12 +32,21 @@ public class BienImmobilierServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) 
             throws ServletException, IOException {
-        String action = req.getParameter("action");
         
+        if ("csv".equals(req.getParameter("export"))) {
+            CsvExporter.exportBiens(bienDAO.findAll(), resp);
+            return;
+        }
+
+        String action = req.getParameter("action");
         if ("new".equals(action) || "edit".equals(action)) {
             if ("edit".equals(action)) {
-                Long id = Long.parseLong(req.getParameter("id"));
-                req.setAttribute("bien", bienDAO.findById(id));
+                String idStr = req.getParameter("id");
+                if (idStr != null && !idStr.isEmpty()) {
+                    req.setAttribute("bien", bienDAO.findById(Long.parseLong(idStr)));
+                }
+            } else {
+                req.setAttribute("bien", new BienImmobilier());
             }
             req.setAttribute("proprietaires", proprietaireDAO.findAll());
             req.setAttribute("types", TypeBien.values());
@@ -44,17 +62,61 @@ public class BienImmobilierServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) 
             throws ServletException, IOException {
+        
+        String action = req.getParameter("action");
+        if ("delete".equals(action)) {
+            String idStr = req.getParameter("id");
+            if (idStr != null) {
+                bienDAO.delete(Long.parseLong(idStr));
+            }
+            resp.sendRedirect(req.getContextPath() + "/servlet/biens?success=deleted");
+            return;
+        }
+
         String idStr = req.getParameter("id");
         BienImmobilier b = (idStr == null || idStr.isEmpty()) ? new BienImmobilier() : bienDAO.findById(Long.parseLong(idStr));
         
         b.setAdresse(req.getParameter("adresse"));
-        b.setLoyerMensuelFcfa(new BigDecimal(req.getParameter("prixMensuel")));
-        b.setTypeBien(TypeBien.valueOf(req.getParameter("type")));
-        b.setStatut(StatutBien.valueOf(req.getParameter("statut")));
-        b.setDescription(req.getParameter("libelle")); // Map libelle to description for now
+        b.setQuartier(req.getParameter("quartier"));
         
-        Long proprietaireId = Long.parseLong(req.getParameter("proprietaireId"));
-        b.setProprietaire(proprietaireDAO.findById(proprietaireId));
+        String superficieStr = req.getParameter("superficieM2");
+        if (superficieStr != null && !superficieStr.isEmpty()) {
+            try {
+                b.setSuperficieM2(new BigDecimal(superficieStr));
+            } catch (Exception e) {}
+        }
+
+        String loyerStr = req.getParameter("loyerMensuelFcfa");
+        if (loyerStr != null && !loyerStr.isEmpty()) {
+            try {
+                b.setLoyerMensuelFcfa(new BigDecimal(loyerStr));
+            } catch (Exception e) {}
+        }
+
+        String typeStr = req.getParameter("typeBien");
+        if (typeStr != null && !typeStr.isEmpty()) {
+            b.setTypeBien(TypeBien.valueOf(typeStr));
+        }
+
+        String statutStr = req.getParameter("statut");
+        if (statutStr != null && !statutStr.isEmpty()) {
+            b.setStatut(StatutBien.valueOf(statutStr));
+        }
+        
+        b.setDescription(req.getParameter("description"));
+        
+        String proprietaireIdStr = req.getParameter("proprietaireId");
+        if (proprietaireIdStr != null && !proprietaireIdStr.isEmpty()) {
+            b.setProprietaire(proprietaireDAO.findById(Long.parseLong(proprietaireIdStr)));
+        }
+
+        // Gestion de la photo
+        try {
+            Part filePart = req.getPart("photo");
+            if (filePart != null && filePart.getSize() > 0) {
+                b.setPhotoFilename(filePart.getSubmittedFileName());
+            }
+        } catch (Exception e) {}
 
         if (b.getId() == null) {
             b.setReference(bienDAO.generateReference());

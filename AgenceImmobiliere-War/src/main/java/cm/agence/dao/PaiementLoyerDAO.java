@@ -37,4 +37,26 @@ public class PaiementLoyerDAO extends GenericDAO<PaiementLoyer, Long> {
             .getSingleResult();
         return String.format("QT-%s-%03d", mois, count + 1);
     }
+
+    public List<Object[]> findLoyersMensuel(String moisDebut, String moisFin) {
+        StringBuilder jpql = new StringBuilder(
+            "SELECT p.moisConcerne, COUNT(p.id), " +
+            "SUM(p.montantPaye), SUM(c.loyerMensuelFcfa) " +
+            "FROM PaiementLoyer p JOIN p.contrat c " +
+            "WHERE 1=1 "
+        );
+        if (moisDebut != null && !moisDebut.isBlank())
+            jpql.append("AND p.moisConcerne >= :debut ");
+        if (moisFin != null && !moisFin.isBlank())
+            jpql.append("AND p.moisConcerne <= :fin ");
+        jpql.append("GROUP BY p.moisConcerne ORDER BY p.moisConcerne DESC");
+
+        var query = em.createQuery(jpql.toString(), Object[].class);
+        if (moisDebut != null && !moisDebut.isBlank())
+            query.setParameter("debut", moisDebut);
+        if (moisFin != null && !moisFin.isBlank())
+            query.setParameter("fin", moisFin);
+
+        return query.getResultList();
+    }
 }

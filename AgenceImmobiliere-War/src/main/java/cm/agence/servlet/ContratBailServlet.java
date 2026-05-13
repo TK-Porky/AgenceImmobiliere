@@ -5,6 +5,7 @@ import cm.agence.dao.ContratBailDAO;
 import cm.agence.dao.LocataireDAO;
 import cm.agence.entity.ContratBail;
 import cm.agence.enums.StatutContrat;
+import cm.agence.util.CsvExporter;
 import jakarta.ejb.EJB;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -26,6 +27,11 @@ public class ContratBailServlet extends HttpServlet {
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) 
             throws ServletException, IOException {
         String action = req.getParameter("action");
+
+        if ("csv".equals(req.getParameter("export"))) {
+            CsvExporter.exportContrats(contratDAO.findAll(), resp);
+            return;
+        }
         
         if ("new".equals(action)) {
             req.setAttribute("locataires", locataireDAO.findAll());
@@ -52,8 +58,16 @@ public class ContratBailServlet extends HttpServlet {
         c.setLoyerMensuelFcfa(new BigDecimal(req.getParameter("loyerMensuel")));
         c.setStatut(StatutContrat.ACTIF);
         
-        c.setLocataire(locataireDAO.findById(Long.parseLong(req.getParameter("locataireId"))));
-        c.setBien(bienDAO.findById(Long.parseLong(req.getParameter("bienId"))));
+        String locIdStr = req.getParameter("locataireId");
+        String bienIdStr = req.getParameter("bienId");
+        
+        if (locIdStr == null || locIdStr.isEmpty() || bienIdStr == null || bienIdStr.isEmpty()) {
+            resp.sendRedirect(req.getContextPath() + "/servlet/contrats?error=missing_data");
+            return;
+        }
+
+        c.setLocataire(locataireDAO.findById(Long.parseLong(locIdStr)));
+        c.setBien(bienDAO.findById(Long.parseLong(bienIdStr)));
 
         contratDAO.save(c);
 

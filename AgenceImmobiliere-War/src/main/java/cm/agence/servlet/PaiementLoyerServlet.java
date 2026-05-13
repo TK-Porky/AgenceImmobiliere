@@ -5,6 +5,7 @@ import cm.agence.dao.PaiementLoyerDAO;
 import cm.agence.entity.ContratBail;
 import cm.agence.entity.PaiementLoyer;
 import cm.agence.enums.ModePaiement;
+import cm.agence.util.CsvExporter;
 import cm.agence.util.QuittanceGenerator;
 import jakarta.ejb.EJB;
 import jakarta.servlet.ServletException;
@@ -24,9 +25,18 @@ public class PaiementLoyerServlet extends HttpServlet {
             throws ServletException, IOException {
         String action = req.getParameter("action");
 
+        if ("csv".equals(req.getParameter("export"))) {
+            CsvExporter.exportPaiements(paiementDAO.findAll(), resp);
+            return;
+        }
+
         if ("quittance".equals(action)) {
-            Long id = Long.parseLong(req.getParameter("id"));
-            PaiementLoyer p = paiementDAO.findById(id);
+            String idStr = req.getParameter("id");
+            if (idStr == null || idStr.isEmpty()) {
+                resp.sendError(400, "ID manquant");
+                return;
+            }
+            PaiementLoyer p = paiementDAO.findById(Long.parseLong(idStr));
             try {
                 byte[] pdf = QuittanceGenerator.genererQuittance(p);
                 resp.setContentType("application/pdf");
@@ -47,8 +57,12 @@ public class PaiementLoyerServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
-        // PRG Pattern
-        Long contratId   = Long.parseLong(req.getParameter("contratId"));
+        String contratIdStr = req.getParameter("contratId");
+        if (contratIdStr == null || contratIdStr.isEmpty()) {
+            resp.sendRedirect(req.getContextPath() + "/servlet/paiements?error=no_contrat");
+            return;
+        }
+        Long contratId   = Long.parseLong(contratIdStr);
         String mois      = req.getParameter("moisConcerne");
         BigDecimal montant = new BigDecimal(req.getParameter("montantPaye"));
         ModePaiement mode = ModePaiement.valueOf(req.getParameter("mode"));

@@ -2,6 +2,7 @@ package cm.agence.servlet;
 
 import cm.agence.dao.LocataireDAO;
 import cm.agence.entity.Locataire;
+import cm.agence.util.CsvExporter;
 import jakarta.ejb.EJB;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -20,10 +21,23 @@ public class LocataireServlet extends HttpServlet {
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) 
             throws ServletException, IOException {
         String action = req.getParameter("action");
+
+        if ("csv".equals(req.getParameter("export"))) {
+            CsvExporter.exportLocataires(locataireDAO.findAll(), resp);
+            return;
+        }
         
         if ("edit".equals(action)) {
-            Long id = Long.parseLong(req.getParameter("id"));
-            req.setAttribute("locataire", locataireDAO.findById(id));
+            String idStr = req.getParameter("id");
+            if (idStr != null && !idStr.isEmpty()) {
+                req.setAttribute("locataire", locataireDAO.findById(Long.parseLong(idStr)));
+            }
+            req.getRequestDispatcher("/views/locataires/form.jsp").forward(req, resp);
+            return;
+        }
+
+        if ("new".equals(action)) {
+            req.setAttribute("locataire", new Locataire());
             req.getRequestDispatcher("/views/locataires/form.jsp").forward(req, resp);
             return;
         }
