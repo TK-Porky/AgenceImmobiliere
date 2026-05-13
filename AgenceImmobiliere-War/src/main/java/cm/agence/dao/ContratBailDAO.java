@@ -35,7 +35,7 @@ public class ContratBailDAO extends GenericDAO<ContratBail, Long> {
 
     public List<ContratBail> findActifs() {
         return em.createQuery(
-            "SELECT c FROM ContratBail c WHERE c.statut = :s", ContratBail.class)
+            "SELECT c FROM ContratBail c JOIN FETCH c.bien JOIN FETCH c.locataire WHERE c.statut = :s", ContratBail.class)
             .setParameter("s", StatutContrat.ACTIF)
             .getResultList();
     }

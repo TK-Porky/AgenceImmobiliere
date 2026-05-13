@@ -1,10 +1,8 @@
 package cm.agence.servlet;
 
-import cm.agence.dao.ContratBailDAO;
-import cm.agence.dao.PaiementLoyerDAO;
-import cm.agence.entity.ContratBail;
 import cm.agence.entity.PaiementLoyer;
 import cm.agence.enums.ModePaiement;
+import cm.agence.service.PaiementLoyerService;
 import cm.agence.util.CsvExporter;
 import cm.agence.util.QuittanceGenerator;
 import jakarta.ejb.EJB;
@@ -17,8 +15,7 @@ import java.math.BigDecimal;
 @WebServlet("/servlet/paiements")
 public class PaiementLoyerServlet extends HttpServlet {
 
-    @EJB private PaiementLoyerDAO paiementDAO;
-    @EJB private ContratBailDAO   contratDAO;
+    @EJB private PaiementLoyerService paiementService;
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
@@ -26,7 +23,13 @@ public class PaiementLoyerServlet extends HttpServlet {
         String action = req.getParameter("action");
 
         if ("csv".equals(req.getParameter("export"))) {
-            CsvExporter.exportPaiements(paiementDAO.findAll(), resp);
+            CsvExporter.exportPaiements(paiementService.listerTousLesPaiements(), resp);
+            return;
+        }
+
+        if ("new".equals(action)) {
+            req.setAttribute("contratsActifs", paiementService.listerContratsActifs());
+            req.getRequestDispatcher("/views/paiements/form.jsp").forward(req, resp);
             return;
         }
 
@@ -36,7 +39,7 @@ public class PaiementLoyerServlet extends HttpServlet {
                 resp.sendError(400, "ID manquant");
                 return;
             }
-            PaiementLoyer p = paiementDAO.findByIdWithDetails(Long.parseLong(idStr));
+            PaiementLoyer p = paiementService.trouverParId(Long.parseLong(idStr));
             try {
                 if (p == null) {
                     resp.sendError(404, "Paiement non trouvé");
@@ -53,41 +56,41 @@ public class PaiementLoyerServlet extends HttpServlet {
             return;
         }
 
-        // Liste des paiements
-        req.setAttribute("paiements", paiementDAO.findAll());
+        req.setAttribute("paiements", paiementService.listerTousLesPaiements());
         req.getRequestDispatcher("/views/paiements/list.jsp").forward(req, resp);
     }
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
-        String contratIdStr = req.getParameter("contratId");
-        if (contratIdStr == null || contratIdStr.isEmpty()) {
-            resp.sendRedirect(req.getContextPath() + "/servlet/paiements?error=no_contrat");
-            return;
+        
+        try {
+            String contratIdStr = req.getParameter("contratId");
+            if (contratIdStr == null || contratIdStr.isEmpty()) {
+                resp.sendRedirect(req.getContextPath() + "/servlet/paiements?action=new&error=no_contrat");
+                return;
+            }
+            
+            Long contratId = Long.parseLong(contratIdStr);
+            String mois = req.getParameter("moisConcerne");
+            BigDecimal montant = new BigDecimal(req.getParameter("montantPaye"));
+            
+            String penaliteStr = req.getParameter("penaliteRetard");
+            BigDecimal penalite = (penaliteStr != null && !penaliteStr.isEmpty()) ? new BigDecimal(penaliteStr) : BigDecimal.ZERO;
+            
+            ModePaiement mode = ModePaiement.valueOf(req.getParameter("mode"));
+
+            paiementService.enregistrerPaiement(contratId, mois, montant, penalite, mode);
+
+            resp.sendRedirect(req.getContextPath() + "/servlet/paiements?success=1");
+            
+        } catch (Exception e) {
+            e.printStackTrace();
+            String errorMsg = e.getMessage() != null ? e.getMessage() : "Erreur lors de l'enregistrement";
+            // On redirige vers le formulaire en passant l'erreur
+            req.setAttribute("error", errorMsg);
+            req.setAttribute("contratsActifs", paiementService.listerContratsActifs());
+            req.getRequestDispatcher("/views/paiements/form.jsp").forward(req, resp);
         }
-        Long contratId   = Long.parseLong(contratIdStr);
-        String mois      = req.getParameter("moisConcerne");
-        BigDecimal montant = new BigDecimal(req.getParameter("montantPaye"));
-        ModePaiement mode = ModePaiement.valueOf(req.getParameter("mode"));
-
-        ContratBail contrat = contratDAO.findById(contratId);
-
-        if (paiementDAO.isPaiementExiste(contratId, mois)) {
-            resp.sendRedirect(req.getContextPath() +
-                "/servlet/paiements?error=existe&mois=" + mois);
-            return;
-        }
-
-        PaiementLoyer p = new PaiementLoyer();
-        p.setContrat(contrat);
-        p.setMoisConcerne(mois);
-        p.setMontantPaye(montant);
-        p.setMode(mode);
-        p.setNumeroQuittance(paiementDAO.generateNumeroQuittance(mois));
-        paiementDAO.save(p);
-
-        // PRG → redirect
-        resp.sendRedirect(req.getContextPath() + "/servlet/paiements?success=1");
     }
 }
