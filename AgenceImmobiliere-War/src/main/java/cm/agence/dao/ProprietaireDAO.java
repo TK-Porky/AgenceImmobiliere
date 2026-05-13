@@ -11,6 +11,13 @@ public class ProprietaireDAO extends GenericDAO<Proprietaire, Long> {
         super(Proprietaire.class);
     }
 
+    @Override
+    public List<Proprietaire> findAll() {
+        return em.createQuery(
+            "SELECT DISTINCT p FROM Proprietaire p LEFT JOIN FETCH p.biens", Proprietaire.class)
+            .getResultList();
+    }
+
     public Proprietaire findByEmail(String email) {
         try {
             return em.createQuery(

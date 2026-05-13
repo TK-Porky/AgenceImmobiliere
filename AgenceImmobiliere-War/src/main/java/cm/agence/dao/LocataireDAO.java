@@ -11,6 +11,13 @@ public class LocataireDAO extends GenericDAO<Locataire, Long> {
         super(Locataire.class);
     }
 
+    @Override
+    public List<Locataire> findAll() {
+        return em.createQuery(
+            "SELECT DISTINCT l FROM Locataire l LEFT JOIN FETCH l.contrats", Locataire.class)
+            .getResultList();
+    }
+
     public Locataire findByNumPiece(String numPiece) {
         try {
             return em.createQuery(

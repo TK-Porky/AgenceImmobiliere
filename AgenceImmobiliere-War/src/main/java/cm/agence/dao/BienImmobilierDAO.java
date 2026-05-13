@@ -12,6 +12,13 @@ public class BienImmobilierDAO extends GenericDAO<BienImmobilier, Long> {
         super(BienImmobilier.class);
     }
 
+    @Override
+    public List<BienImmobilier> findAll() {
+        return em.createQuery(
+            "SELECT b FROM BienImmobilier b JOIN FETCH b.proprietaire", BienImmobilier.class)
+            .getResultList();
+    }
+
     public List<BienImmobilier> findByStatut(StatutBien statut) {
         return em.createQuery(
             "SELECT b FROM BienImmobilier b WHERE b.statut = :statut", BienImmobilier.class)

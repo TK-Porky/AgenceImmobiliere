@@ -11,6 +11,13 @@ public class PaiementLoyerDAO extends GenericDAO<PaiementLoyer, Long> {
         super(PaiementLoyer.class);
     }
 
+    @Override
+    public List<PaiementLoyer> findAll() {
+        return em.createQuery(
+            "SELECT p FROM PaiementLoyer p JOIN FETCH p.contrat JOIN FETCH p.contrat.bien JOIN FETCH p.contrat.locataire", 
+            PaiementLoyer.class).getResultList();
+    }
+
     public List<PaiementLoyer> findByContrat(Long contratId) {
         return em.createQuery(
             "SELECT p FROM PaiementLoyer p WHERE p.contrat.id = :cid " +
