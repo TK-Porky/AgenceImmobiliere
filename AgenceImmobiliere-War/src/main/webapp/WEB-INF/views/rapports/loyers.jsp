@@ -7,11 +7,11 @@
 
     <div class="page-header">
         <div>
-            <h2>📊 Loyers mensuels</h2>
+            <h2><i data-lucide='bar-chart-3'></i> Loyers mensuels</h2>
             <p>Récapitulatif collecte vs attendu par mois</p>
         </div>
         <a href="${pageContext.request.contextPath}/servlet/rapports?type=loyers&export=pdf"
-           class="btn btn-accent" target="_blank">📄 Rapport PDF</a>
+           class="btn btn-accent" target="_blank"><i data-lucide="file-text"></i> Rapport PDF</a>
     </div>
 
     <!-- Filtre mois -->
@@ -25,7 +25,7 @@
         <input type="month" name="moisFin" value="${param.moisFin}"
                style="padding:.4rem .7rem; border:1px solid var(--gray-200);
                       border-radius:var(--radius-sm); font-size:13px;"/>
-        <button type="submit" class="btn btn-ghost">🔍 Filtrer</button>
+        <button type="submit" class="btn btn-ghost"><i data-lucide="search"></i> Filtrer</button>
         <a href="${pageContext.request.contextPath}/servlet/rapports?type=loyers"
            class="btn btn-ghost">Réinitialiser</a>
         <a href="${pageContext.request.contextPath}/servlet/rapports?type=loyers&export=csv"
@@ -58,7 +58,7 @@
 
     <div class="card">
         <div class="card-header">
-            <span>📅</span>
+            <i data-lucide="calendar"></i>
             <h3>Détail par mois</h3>
         </div>
         <div class="table-wrap">
@@ -79,7 +79,7 @@
                         <c:when test="${empty loyersMensuel}">
                             <tr><td colspan="7">
                                 <div class="empty-state">
-                                    <div class="icon">📊</div>
+                                    <div class="empty-icon"><i data-lucide="bar-chart-3"></i></div>
                                     <p>Aucune donnée pour cette période</p>
                                 </div>
                             </td></tr>

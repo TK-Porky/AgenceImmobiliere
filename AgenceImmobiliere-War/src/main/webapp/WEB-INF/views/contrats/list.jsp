@@ -6,18 +6,18 @@
 <t:layout title="Contrats de bail" activeMenu="contrats">
 
     <c:if test="${param.success == '1'}">
-        <div class="alert alert-success">✅ Contrat enregistré avec succès</div>
+        <div class="alert alert-success"><i data-lucide="check-circle-2"></i> Contrat enregistré avec succès</div>
     </c:if>
     <c:if test="${param.success == 'deleted'}">
-        <div class="alert alert-success">🗑 Contrat supprimé avec succès</div>
+        <div class="alert alert-success"><i data-lucide="trash-2"></i> Contrat supprimé avec succès</div>
     </c:if>
     <c:if test="${param.error == 'constraint'}">
-        <div class="alert alert-danger">❌ Impossible de supprimer : ce contrat possède des paiements enregistrés.</div>
+        <div class="alert alert-danger"><i data-lucide="x-circle"></i> Impossible de supprimer : ce contrat possède des paiements enregistrés.</div>
     </c:if>
 
     <div class="page-header">
         <div>
-            <h2>📄 Contrats de bail</h2>
+            <h2><i data-lucide='file-text'></i> Contrats de bail</h2>
             <p>${fn:length(contrats)} contrat(s) enregistré(s)</p>
         </div>
         <a href="${pageContext.request.contextPath}/servlet/contrats?action=new"
@@ -41,7 +41,7 @@
             <option value="RESILIE" ${param.statut=='RESILIE' ?'selected':''}>Résilié</option>
             <option value="EXPIRE"  ${param.statut=='EXPIRE'  ?'selected':''}>Expiré</option>
         </select>
-        <button type="submit" class="btn btn-ghost">🔍 Filtrer</button>
+        <button type="submit" class="btn btn-ghost"><i data-lucide="search"></i> Filtrer</button>
         <a href="${pageContext.request.contextPath}/servlet/contrats"
            class="btn btn-ghost">Réinitialiser</a>
         <a href="${pageContext.request.contextPath}/servlet/contrats?export=csv"
@@ -69,7 +69,7 @@
                         <c:when test="${empty contrats}">
                             <tr><td colspan="9">
                                 <div class="empty-state">
-                                    <div class="icon">📄</div>
+                                    <div class="empty-icon"><i data-lucide="file-text"></i></div>
                                     <p>Aucun contrat trouvé pour ce filtre</p>
                                 </div>
                             </td></tr>
@@ -142,10 +142,10 @@
                                     <td>
                                         <div class="td-actions">
                                             <a href="${pageContext.request.contextPath}/servlet/contrats?action=edit&id=${c.id}"
-                                               class="btn btn-ghost btn-sm">✏️ Modifier</a>
+                                               class="btn btn-ghost btn-sm"><i data-lucide="pencil"></i> Modifier</a>
                                             <a href="${pageContext.request.contextPath}/servlet/rapports?type=contrat&export=pdf&id=${c.id}"
                                                class="btn btn-accent btn-sm"
-                                               target="_blank">📄 PDF</a>
+                                               target="_blank"><i data-lucide='file-text'></i> PDF</a>
                                             <form method="post"
                                                   action="${pageContext.request.contextPath}/servlet/contrats"
                                                   onsubmit="return confirm('Supprimer ce contrat ?');"
@@ -155,8 +155,8 @@
                                                 <button type="submit"
                                                         class="btn btn-danger btn-sm"
                                                         style="${c.statut == 'ACTIF' ? 'opacity:0.5; cursor:not-allowed;' : ''}"
-                                                        ${c.statut == 'ACTIF' ? 'disabled title="🚫 Impossible de supprimer un contrat ACTIF. Résiliez-le d\'abord."' : ''}>
-                                                    🗑
+                                                        ${c.statut == 'ACTIF' ? 'disabled title="Impossible de supprimer un contrat ACTIF. Résiliez-le d\'abord."' : ''}>
+                                                    <i data-lucide='trash-2'></i>
                                                 </button>
                                             </form>
                                         </div>

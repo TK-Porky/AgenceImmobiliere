@@ -37,6 +37,12 @@
                 <version>${jakarta.jakartaee-api.version}</version>
                 <scope>provided</scope>
             </dependency>
+            <!-- SMSLib : https://mvnrepository.com/artifact/org.smslib/smslib -->
+            <dependency>
+                <groupId>org.smslib</groupId>
+                <artifactId>smslib</artifactId>
+                <version>3.5.3</version>
+            </dependency>
         </dependencies>
     </dependencyManagement>
 </project>

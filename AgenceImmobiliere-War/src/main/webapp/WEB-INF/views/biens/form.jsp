@@ -6,7 +6,7 @@
 
     <div class="page-header">
         <div>
-            <h2>${empty bien.id ? '🏠 Nouveau bien immobilier' : '✏️ Modifier le bien — '.concat(bien.reference)}</h2>
+            <h2>${empty bien.id ? 'Nouveau bien immobilier' : 'Modifier le bien — '.concat(bien.reference)}</h2>
             <p>Renseignez les informations du bien</p>
         </div>
         <a href="${pageContext.request.contextPath}/servlet/biens" class="btn btn-ghost">← Retour</a>
@@ -14,7 +14,7 @@
 
     <c:if test="${not empty errors}">
         <div class="alert alert-danger">
-            ❌ <strong>Erreurs de validation :</strong>
+            <i data-lucide='x-circle'></i> <strong>Erreurs de validation :</strong>
             <ul style="margin:.4rem 0 0 1.2rem;">
                 <c:forEach var="err" items="${errors}">
                     <li>${err}</li>
@@ -25,7 +25,7 @@
 
     <div class="card">
         <div class="card-header">
-            <span>📋</span>
+            <i data-lucide="clipboard-list"></i>
             <h3>Informations du bien</h3>
         </div>
         <div class="card-body">
@@ -126,7 +126,7 @@
 
                 <div class="form-actions">
                     <button type="submit" class="btn btn-primary">
-                        ${empty bien.id ? '✅ Enregistrer' : '💾 Mettre à jour'}
+                        ${empty bien.id ? 'Enregistrer' : 'Mettre à jour'}
                     </button>
                     <a href="${pageContext.request.contextPath}/servlet/biens"
                        class="btn btn-ghost">Annuler</a>

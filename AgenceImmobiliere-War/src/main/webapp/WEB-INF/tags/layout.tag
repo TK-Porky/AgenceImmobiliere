@@ -9,6 +9,32 @@
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title>${title} — Agence Immobilière</title>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@0.417.0/dist/umd/lucide.min.js"></script>
+    <style>
+        /* ===== LUCIDE ICONS ===== */
+        i[data-lucide] {
+            display: inline-flex;
+            width:  16px;
+            height: 16px;
+            stroke-width: 2;
+            vertical-align: middle;
+            flex-shrink: 0;
+        }
+        .nav-link i[data-lucide]       { width: 18px; height: 18px; }
+        .icon-wrap i[data-lucide]      { width: 20px; height: 20px; stroke: #fff; }
+        .login-logo .icon i[data-lucide] { width: 28px; height: 28px; color: var(--primary); }
+        .card-header i[data-lucide]    { width: 18px; height: 18px; color: var(--primary); }
+        h2 i[data-lucide]              { width: 22px; height: 22px; color: var(--primary); margin-right: 4px; }
+        .alert i[data-lucide]          { width: 16px; height: 16px; flex-shrink: 0; }
+        .alert-danger  i[data-lucide]  { color: var(--danger); }
+        .alert-success i[data-lucide]  { color: var(--success); }
+        .btn i[data-lucide]            { width: 14px; height: 14px; }
+        .text-warning { color: var(--accent); }
+        .text-accent  { color: var(--accent); }
+        .empty-state i[data-lucide]    { width: 40px; height: 40px; color: var(--gray-200); }
+    </style>
     <style>
         /* ===== RESET & VARIABLES ===== */
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -292,7 +318,7 @@
 <!-- ==================== SIDEBAR ==================== -->
 <aside class="sidebar">
     <div class="sidebar-brand">
-        <div class="icon-wrap"><span>🏘</span></div>
+        <div class="icon-wrap"><i data-lucide="building-2"></i></div>
         <div>
             <h1>Agence Immo</h1>
             <p>ICT 318 — Jakarta EE</p>
@@ -303,7 +329,7 @@
         <p class="nav-section-label">Principal</p>
         <a href="${pageContext.request.contextPath}/dashboard"
            class="nav-link ${activeMenu=='dashboard'?'active':''}">
-            <span class="icon">📊</span> Tableau de bord
+            <i data-lucide="layout-dashboard"></i> Tableau de bord
         </a>
     </nav>
 
@@ -311,23 +337,23 @@
         <p class="nav-section-label">Gestion</p>
         <a href="${pageContext.request.contextPath}/servlet/proprietaires"
            class="nav-link ${activeMenu=='proprietaires'?'active':''}">
-            <span class="icon">👤</span> Propriétaires
+            <i data-lucide="user"></i> Propriétaires
         </a>
         <a href="${pageContext.request.contextPath}/servlet/biens"
            class="nav-link ${activeMenu=='biens'?'active':''}">
-            <span class="icon">🏠</span> Biens immobiliers
+            <i data-lucide="building"></i> Biens immobiliers
         </a>
         <a href="${pageContext.request.contextPath}/servlet/locataires"
            class="nav-link ${activeMenu=='locataires'?'active':''}">
-            <span class="icon">🧑</span> Locataires
+            <i data-lucide="users"></i> Locataires
         </a>
         <a href="${pageContext.request.contextPath}/servlet/contrats"
            class="nav-link ${activeMenu=='contrats'?'active':''}">
-            <span class="icon">📄</span> Contrats de bail
+            <i data-lucide="file-text"></i> Contrats de bail
         </a>
         <a href="${pageContext.request.contextPath}/servlet/paiements"
            class="nav-link ${activeMenu=='paiements'?'active':''}">
-            <span class="icon">💰</span> Paiements loyer
+            <i data-lucide="banknote"></i> Paiements loyer
         </a>
     </nav>
 
@@ -335,11 +361,20 @@
         <p class="nav-section-label">Rapports</p>
         <a href="${pageContext.request.contextPath}/servlet/rapports?type=occupation"
            class="nav-link">
-            <span class="icon">📈</span> Taux d'occupation
+            <i data-lucide="trending-up"></i> Taux d'occupation
         </a>
         <a href="${pageContext.request.contextPath}/servlet/rapports?type=loyers"
            class="nav-link">
-            <span class="icon">📑</span> Loyers mensuel
+            <i data-lucide="bar-chart-3"></i> Loyers mensuel
+        </a>
+    </nav>
+
+
+    <nav class="nav-section">
+        <p class="nav-section-label">Notifications</p>
+        <a href="${pageContext.request.contextPath}/sms"
+           class="nav-link ${activeMenu=='sms'?'active':''}">
+            <i data-lucide="message-square"></i> Envoi SMS
         </a>
     </nav>
 
@@ -372,5 +407,6 @@
     <jsp:doBody/>
 </main>
 
+<script>lucide.createIcons();</script>
 </body>
 </html>

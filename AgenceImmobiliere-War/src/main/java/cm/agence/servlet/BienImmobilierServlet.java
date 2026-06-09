@@ -6,10 +6,8 @@ import cm.agence.entity.BienImmobilier;
 import cm.agence.enums.StatutBien;
 import cm.agence.enums.TypeBien;
 import cm.agence.util.CsvExporter;
-import jakarta.ejb.EJB;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.MultipartConfig;
-import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -18,7 +16,6 @@ import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.List;
 
-@WebServlet("/servlet/biens")
 @MultipartConfig(
     fileSizeThreshold = 1024 * 1024 * 1, // 1 MB
     maxFileSize = 1024 * 1024 * 10,      // 10 MB
@@ -26,8 +23,14 @@ import java.util.List;
 )
 public class BienImmobilierServlet extends HttpServlet {
 
-    @EJB private BienImmobilierDAO bienDAO;
-    @EJB private ProprietaireDAO proprietaireDAO;
+    private BienImmobilierDAO bienDAO;
+    private ProprietaireDAO proprietaireDAO;
+
+    @Override
+    public void init() throws jakarta.servlet.ServletException {
+        bienDAO = new BienImmobilierDAO();
+        proprietaireDAO = new ProprietaireDAO();
+    }
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) 
@@ -51,12 +54,12 @@ public class BienImmobilierServlet extends HttpServlet {
             req.setAttribute("proprietaires", proprietaireDAO.findAll());
             req.setAttribute("types", TypeBien.values());
             req.setAttribute("statuts", StatutBien.values());
-            req.getRequestDispatcher("/views/biens/form.jsp").forward(req, resp);
+            req.getRequestDispatcher("/WEB-INF/views/biens/form.jsp").forward(req, resp);
             return;
         }
 
         req.setAttribute("biens", bienDAO.findAll());
-        req.getRequestDispatcher("/views/biens/list.jsp").forward(req, resp);
+        req.getRequestDispatcher("/WEB-INF/views/biens/list.jsp").forward(req, resp);
     }
 
     @Override

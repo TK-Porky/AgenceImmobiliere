@@ -7,13 +7,13 @@
 
     <div class="page-header">
         <div>
-            <h2>📈 Taux d'occupation du parc</h2>
+            <h2><i data-lucide='trending-up'></i> Taux d'occupation du parc</h2>
             <p>${fn:length(biens)} bien(s) analysé(s)</p>
         </div>
         <div style="display:flex; gap:.5rem;">
             <a href="${pageContext.request.contextPath}/servlet/rapports?type=occupation&export=pdf"
-               class="btn btn-accent" target="_blank">📄 Rapport PDF</a>
-            <button onclick="window.print()" class="btn btn-ghost">🖨 Imprimer</button>
+               class="btn btn-accent" target="_blank"><i data-lucide="file-text"></i> Rapport PDF</a>
+            <button onclick="window.print()" class="btn btn-ghost"><i data-lucide="printer"></i> Imprimer</button>
         </div>
     </div>
 
@@ -122,7 +122,7 @@
             <option value="MAGASIN"     ${param.typeBien=='MAGASIN'    ?'selected':''}>Magasin</option>
             <option value="TERRAIN"     ${param.typeBien=='TERRAIN'    ?'selected':''}>Terrain</option>
         </select>
-        <button type="submit" class="btn btn-ghost">🔍 Filtrer</button>
+        <button type="submit" class="btn btn-ghost"><i data-lucide="search"></i> Filtrer</button>
         <a href="${pageContext.request.contextPath}/servlet/rapports?action=occupation"
            class="btn btn-ghost">Réinitialiser</a>
         <a href="${pageContext.request.contextPath}/servlet/rapports?action=occupation&export=csv&statut=${param.statut}&typeBien=${param.typeBien}"
@@ -132,7 +132,7 @@
     <!-- ===== TABLEAU ===== -->
     <div class="card">
         <div class="card-header">
-            <span>🏘</span>
+            <i data-lucide="building-2"></i>
             <h3>Détail des biens</h3>
             <c:if test="${not empty param.statut or not empty param.typeBien}">
                 <span class="badge badge-info">
@@ -160,7 +160,7 @@
                         <c:when test="${empty biens}">
                             <tr><td colspan="7">
                                 <div class="empty-state">
-                                    <div class="icon">🏚</div>
+                                    <div class="empty-icon"><i data-lucide="building"></i></div>
                                     <p>Aucun bien trouvé pour ce filtre</p>
                                 </div>
                             </td></tr>

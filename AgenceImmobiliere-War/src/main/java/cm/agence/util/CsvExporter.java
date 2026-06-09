@@ -135,17 +135,8 @@ public class CsvExporter {
         pw.println("Référence;Type;Adresse;Quartier;" +
                    "Loyer (FCFA);Propriétaire;Locataire actuel;Statut");
         for (BienImmobilier b : list) {
-            // Cherche locataire du contrat ACTIF
-            String locataire = "—";
-            if (b.getContrats() != null) {
-                locataire = b.getContrats().stream()
-                    .filter(c -> c.getStatut() != null &&
-                                 c.getStatut().name().equals("ACTIF"))
-                    .findFirst()
-                    .map(c -> c.getLocataire().getNom()
-                               + " " + c.getLocataire().getPrenom())
-                    .orElse("—");
-            }
+            // Locataire actif renseigné par BienImmobilierDAO.findAllForOccupationReport()
+            String locataire = b.getLocataireActifNom() != null ? b.getLocataireActifNom() : "—";
             pw.printf("%s;%s;%s;%s;%s;%s;%s;%s%n",
                 safe(b.getReference()),
                 safe(b.getTypeBien() != null ? b.getTypeBien().name() : ""),

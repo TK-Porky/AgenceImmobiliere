@@ -6,7 +6,7 @@
 
     <div class="page-header">
         <div>
-            <h2>${empty contrat.id ? '📄 Nouveau contrat de bail' : '✏️ Modifier le contrat #'.concat(contrat.id)}</h2>
+            <h2>${empty contrat.id ? 'Nouveau contrat de bail' : 'Modifier le contrat #'.concat(contrat.id)}</h2>
             <p>Associez un locataire à un bien immobilier</p>
         </div>
         <a href="${pageContext.request.contextPath}/servlet/contrats" class="btn btn-ghost">← Retour</a>
@@ -14,12 +14,12 @@
 
     <c:if test="${not empty errors}">
         <div class="alert alert-danger">
-            ❌ <c:forEach var="err" items="${errors}">${err}<br/></c:forEach>
+            <i data-lucide='x-circle'></i> <c:forEach var="err" items="${errors}">${err}<br/></c:forEach>
         </div>
     </c:if>
 
     <div class="card">
-        <div class="card-header"><span>📋</span><h3>Informations du contrat</h3></div>
+        <div class="card-header"><i data-lucide="clipboard-list"></i><h3>Informations du contrat</h3></div>
         <div class="card-body">
             <form method="post" action="${pageContext.request.contextPath}/servlet/contrats">
                 <input type="hidden" name="action" value="${empty contrat.id ? 'create' : 'update'}"/>
@@ -92,11 +92,11 @@
 
                 <div class="form-actions">
                     <button type="submit" class="btn btn-primary">
-                        ${empty contrat.id ? '✅ Créer le contrat' : '💾 Mettre à jour'}
+                        ${empty contrat.id ? 'Créer le contrat' : 'Mettre à jour'}
                     </button>
                     <c:if test="${not empty contrat.id}">
                         <a href="${pageContext.request.contextPath}/servlet/rapports?type=contrat&export=pdf&id=${contrat.id}"
-                           class="btn btn-accent" target="_blank">📄 Générer PDF bail</a>
+                           class="btn btn-accent" target="_blank"><i data-lucide="file-text"></i> Générer PDF bail</a>
                     </c:if>
                     <a href="${pageContext.request.contextPath}/servlet/contrats"
                        class="btn btn-ghost">Annuler</a>

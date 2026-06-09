@@ -1,10 +1,8 @@
 package cm.agence.filter;
 
 import jakarta.servlet.*;
-import jakarta.servlet.annotation.WebFilter;
 import java.io.IOException;
 
-@WebFilter("/*")
 public class EncodingFilter implements Filter {
     private String encoding = "UTF-8";
 

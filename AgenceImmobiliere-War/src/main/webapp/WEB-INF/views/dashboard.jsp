@@ -6,7 +6,7 @@
 
     <!-- Alertes flash -->
     <c:if test="${not empty success}">
-        <div class="alert alert-success">✅ ${success}</div>
+        <div class="alert alert-success"><i data-lucide="check-circle-2"></i> ${success}</div>
     </c:if>
 
     <div class="page-header">
@@ -43,7 +43,7 @@
     <!-- ===== CONTRATS EXPIRANT BIENTÔT ===== -->
     <div class="card" style="margin-bottom:1.25rem;">
         <div class="card-header">
-            <span>⚠️</span>
+            <i data-lucide="alert-triangle" class="text-warning"></i>
             <h3>Contrats expirant dans 30 jours</h3>
             <a href="${pageContext.request.contextPath}/servlet/contrats"
                class="btn btn-ghost btn-sm">Voir tous</a>
@@ -64,7 +64,7 @@
                         <c:when test="${empty contratsExpirants}">
                             <tr><td colspan="5">
                                 <div class="empty-state">
-                                    <div class="icon">✅</div>
+                                    <div class="empty-icon"><i data-lucide="check-circle-2"></i></div>
                                     <p>Aucun contrat expirant dans les 30 prochains jours</p>
                                 </div>
                             </td></tr>
@@ -92,7 +92,7 @@
     <!-- ===== DERNIERS PAIEMENTS ===== -->
     <div class="card">
         <div class="card-header">
-            <span>💰</span>
+            <i data-lucide="banknote" class="text-accent"></i>
             <h3>Derniers paiements enregistrés</h3>
             <a href="${pageContext.request.contextPath}/servlet/paiements"
                class="btn btn-ghost btn-sm">Voir tous</a>
@@ -133,7 +133,7 @@
                             <td>${p.datePaiement}</td>
                             <td>
                                 <a href="${pageContext.request.contextPath}/servlet/paiements?action=quittance&id=${p.id}"
-                                   class="btn btn-accent btn-sm" target="_blank">📄 PDF</a>
+                                   class="btn btn-accent btn-sm" target="_blank"><i data-lucide='file-text'></i> PDF</a>
                             </td>
                         </tr>
                     </c:forEach>

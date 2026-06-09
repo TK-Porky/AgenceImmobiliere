@@ -1,17 +1,15 @@
 package cm.agence.filter;
 
 import jakarta.servlet.*;
-import jakarta.servlet.annotation.WebFilter;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 
-@WebFilter(urlPatterns = {"/views/*", "/servlet/*"})
 public class SecurityFilter implements Filter {
 
     private static final String[] PUBLIC_PATHS = {
-        "/login", "/register", "/error"
+        "/login", "/landing", "/register", "/error"
     };
 
     @Override

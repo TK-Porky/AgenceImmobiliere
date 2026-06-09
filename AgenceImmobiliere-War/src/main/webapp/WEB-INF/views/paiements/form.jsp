@@ -6,18 +6,18 @@
 
     <div class="page-header">
         <div>
-            <h2>💰 Enregistrer un paiement de loyer</h2>
+            <h2><i data-lucide='banknote'></i> Enregistrer un paiement de loyer</h2>
             <p>Saisissez les informations du règlement</p>
         </div>
         <a href="${pageContext.request.contextPath}/servlet/paiements" class="btn btn-ghost">← Retour</a>
     </div>
 
     <c:if test="${not empty error}">
-        <div class="alert alert-danger">❌ ${error}</div>
+        <div class="alert alert-danger"><i data-lucide="x-circle"></i> ${error}</div>
     </c:if>
 
     <div class="card">
-        <div class="card-header"><span>💳</span><h3>Nouveau paiement</h3></div>
+        <div class="card-header"><i data-lucide="credit-card"></i><h3>Nouveau paiement</h3></div>
         <div class="card-body">
             <form method="post" action="${pageContext.request.contextPath}/servlet/paiements">
 
@@ -78,7 +78,7 @@
                 </div>
 
                 <div class="form-actions">
-                    <button type="submit" class="btn btn-primary">✅ Enregistrer le paiement</button>
+                    <button type="submit" class="btn btn-primary"><i data-lucide="check-circle-2"></i> Enregistrer le paiement</button>
                     <a href="${pageContext.request.contextPath}/servlet/paiements"
                        class="btn btn-ghost">Annuler</a>
                 </div>

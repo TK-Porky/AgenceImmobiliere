@@ -5,22 +5,28 @@ import cm.agence.entity.*;
 import cm.agence.enums.StatutBien;
 import cm.agence.util.CsvExporter;
 import cm.agence.util.RapportPdfGenerator;
-import jakarta.ejb.EJB;
 import jakarta.servlet.ServletException;
-import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.*;
 
 import java.io.IOException;
 import java.util.List;
 
-@WebServlet("/servlet/rapports")
 public class RapportServlet extends HttpServlet {
 
-    @EJB private BienImmobilierDAO  bienDAO;
-    @EJB private ContratBailDAO     contratDAO;
-    @EJB private PaiementLoyerDAO   paiementDAO;
-    @EJB private ProprietaireDAO    proprietaireDAO;
-    @EJB private LocataireDAO       locataireDAO;
+    private BienImmobilierDAO  bienDAO;
+
+    @Override
+    public void init() throws jakarta.servlet.ServletException {
+        bienDAO         = new BienImmobilierDAO();
+        contratDAO      = new ContratBailDAO();
+        paiementDAO     = new PaiementLoyerDAO();
+        proprietaireDAO = new ProprietaireDAO();
+        locataireDAO    = new LocataireDAO();
+    }
+    private ContratBailDAO     contratDAO;
+    private PaiementLoyerDAO   paiementDAO;
+    private ProprietaireDAO    proprietaireDAO;
+    private LocataireDAO       locataireDAO;
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
@@ -91,15 +97,13 @@ public class RapportServlet extends HttpServlet {
         String statutParam   = req.getParameter("statut");
         String typeBienParam = req.getParameter("typeBien");
 
-        List<BienImmobilier> biens;
-        if (statutParam != null && !statutParam.isBlank()) {
-            biens = bienDAO.findByStatutWithProprietaire(StatutBien.valueOf(statutParam));
-        } else {
-            biens = bienDAO.findAllWithProprietaire();
-        }
+        StatutBien filtreStatut = (statutParam != null && !statutParam.isBlank())
+            ? StatutBien.valueOf(statutParam) : null;
+
+        List<BienImmobilier> biens = bienDAO.findAllForOccupationReport(filtreStatut);
         if (typeBienParam != null && !typeBienParam.isBlank()) {
             biens = biens.stream()
-                    .filter(b -> b.getTypeBien().name().equals(typeBienParam))
+                    .filter(b -> b.getTypeBien() != null && b.getTypeBien().name().equals(typeBienParam))
                     .toList();
         }
 
@@ -134,7 +138,7 @@ public class RapportServlet extends HttpServlet {
         req.setAttribute("biensAVendre",      aVendre);
         req.setAttribute("biensEnTravaux",    enTravaux);
         req.setAttribute("tauxOccupation",    taux);
-        req.getRequestDispatcher("/views/rapports/occupation.jsp")
+        req.getRequestDispatcher("/WEB-INF/views/rapports/occupation.jsp")
            .forward(req, resp);
     }
 
@@ -179,7 +183,7 @@ public class RapportServlet extends HttpServlet {
         req.setAttribute("totalAttendu",    String.format("%,.0f", totalAttendu).replace(",", " "));
         req.setAttribute("tauxCollecte",    (long) taux);
         req.setAttribute("resteAPercevoir", String.format("%,.0f", Math.max(reste, 0)).replace(",", " "));
-        req.getRequestDispatcher("/views/rapports/loyers.jsp")
+        req.getRequestDispatcher("/WEB-INF/views/rapports/loyers.jsp")
            .forward(req, resp);
     }
 

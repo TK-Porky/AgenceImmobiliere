@@ -3,44 +3,20 @@
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee
          https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd"
-         version="6.0">
+         version="6.0"
+         metadata-complete="true">
+
+    <!-- metadata-complete="true" : toutes les annotations @WebServlet/@WebFilter
+         sont ignorées ; seul ce fichier fait foi. -->
 
     <display-name>AgenceImmobiliere</display-name>
 
-    <!-- Définition de la DataSource pour éviter de configurer standalone.xml -->
-    <data-source>
-        <name>java:app/AgenceDS</name>
-        <class-name>com.mysql.cj.jdbc.MysqlDataSource</class-name>
-        <url>jdbc:mysql://localhost:3306/agence_immobiliere?createDatabaseIfNotExist=true</url>
-        <user>root</user>
-        <password></password>
-        <!-- Propriétés spécifiques MySQL -->
-        <property>
-            <name>serverTimezone</name>
-            <value>UTC</value>
-        </property>
-    </data-source>
-
-    <!-- ===== PAGE DE BIENVENUE ===== -->
-    <welcome-file-list>
-        <welcome-file>login.jsp</welcome-file>
-    </welcome-file-list>
-
-    <!-- ===== PAGES D'ERREUR ===== -->
-    <error-page>
-        <error-code>404</error-code>
-        <location>/error.jsp</location>
-    </error-page>
-    <error-page>
-        <error-code>500</error-code>
-        <location>/error.jsp</location>
-    </error-page>
-    <error-page>
-        <exception-type>java.lang.Exception</exception-type>
-        <location>/error.jsp</location>
-    </error-page>
-
-    <!-- ===== ENCODAGE ===== -->
+    <!-- ===================================================================
+         DATA SOURCE
+         =================================================================== -->
+<!-- ===================================================================
+         FILTRES
+         =================================================================== -->
     <filter>
         <filter-name>EncodingFilter</filter-name>
         <filter-class>cm.agence.filter.EncodingFilter</filter-class>
@@ -54,26 +30,179 @@
         <url-pattern>/*</url-pattern>
     </filter-mapping>
 
-    <!-- ===== SÉCURITÉ ===== -->
     <filter>
         <filter-name>SecurityFilter</filter-name>
         <filter-class>cm.agence.filter.SecurityFilter</filter-class>
     </filter>
-    <filter-mapping>
-        <filter-name>SecurityFilter</filter-name>
-        <url-pattern>/views/*</url-pattern>
-    </filter-mapping>
+    <!-- Sécurise toutes les URLs servlet (les JSP dans WEB-INF sont
+         déjà inaccessibles directement par le container) -->
     <filter-mapping>
         <filter-name>SecurityFilter</filter-name>
         <url-pattern>/servlet/*</url-pattern>
     </filter-mapping>
+    <filter-mapping>
+        <filter-name>SecurityFilter</filter-name>
+        <url-pattern>/dashboard</url-pattern>
+    </filter-mapping>
+    <filter-mapping>
+        <filter-name>SecurityFilter</filter-name>
+        <url-pattern>/sms</url-pattern>
+    </filter-mapping>
+    <filter-mapping>
+        <filter-name>SecurityFilter</filter-name>
+        <url-pattern>/logout</url-pattern>
+    </filter-mapping>
 
-    <!-- ===== SESSION ===== -->
+    <!-- ===================================================================
+         SERVLETS
+         =================================================================== -->
+
+
+    <!-- Landing page publique -->
+    <servlet>
+        <servlet-name>LandingServlet</servlet-name>
+        <servlet-class>cm.agence.servlet.LandingServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>LandingServlet</servlet-name>
+        <url-pattern>/landing</url-pattern>
+    </servlet-mapping>
+
+        <!-- Login / Logout -->
+    <servlet>
+        <servlet-name>LoginServlet</servlet-name>
+        <servlet-class>cm.agence.servlet.LoginServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>LoginServlet</servlet-name>
+        <url-pattern>/login</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
+        <servlet-name>LogoutServlet</servlet-name>
+        <servlet-class>cm.agence.servlet.LogoutServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>LogoutServlet</servlet-name>
+        <url-pattern>/logout</url-pattern>
+    </servlet-mapping>
+
+    <!-- Dashboard -->
+    <servlet>
+        <servlet-name>DashboardServlet</servlet-name>
+        <servlet-class>cm.agence.servlet.DashboardServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>DashboardServlet</servlet-name>
+        <url-pattern>/dashboard</url-pattern>
+    </servlet-mapping>
+
+    <!-- Propriétaires -->
+    <servlet>
+        <servlet-name>ProprietaireServlet</servlet-name>
+        <servlet-class>cm.agence.servlet.ProprietaireServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>ProprietaireServlet</servlet-name>
+        <url-pattern>/servlet/proprietaires</url-pattern>
+    </servlet-mapping>
+
+    <!-- Biens immobiliers -->
+    <servlet>
+        <servlet-name>BienImmobilierServlet</servlet-name>
+        <servlet-class>cm.agence.servlet.BienImmobilierServlet</servlet-class>
+        <multipart-config>
+            <file-size-threshold>1048576</file-size-threshold>   <!-- 1 MB -->
+            <max-file-size>10485760</max-file-size>              <!-- 10 MB -->
+            <max-request-size>15728640</max-request-size>        <!-- 15 MB -->
+        </multipart-config>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>BienImmobilierServlet</servlet-name>
+        <url-pattern>/servlet/biens</url-pattern>
+    </servlet-mapping>
+
+    <!-- Locataires -->
+    <servlet>
+        <servlet-name>LocataireServlet</servlet-name>
+        <servlet-class>cm.agence.servlet.LocataireServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>LocataireServlet</servlet-name>
+        <url-pattern>/servlet/locataires</url-pattern>
+    </servlet-mapping>
+
+    <!-- Contrats de bail -->
+    <servlet>
+        <servlet-name>ContratBailServlet</servlet-name>
+        <servlet-class>cm.agence.servlet.ContratBailServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>ContratBailServlet</servlet-name>
+        <url-pattern>/servlet/contrats</url-pattern>
+    </servlet-mapping>
+
+    <!-- Paiements de loyer -->
+    <servlet>
+        <servlet-name>PaiementLoyerServlet</servlet-name>
+        <servlet-class>cm.agence.servlet.PaiementLoyerServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>PaiementLoyerServlet</servlet-name>
+        <url-pattern>/servlet/paiements</url-pattern>
+    </servlet-mapping>
+
+    <!-- Rapports -->
+    <servlet>
+        <servlet-name>RapportServlet</servlet-name>
+        <servlet-class>cm.agence.servlet.RapportServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>RapportServlet</servlet-name>
+        <url-pattern>/servlet/rapports</url-pattern>
+    </servlet-mapping>
+
+    <!-- SMS -->
+    <servlet>
+        <servlet-name>SmsServlet</servlet-name>
+        <servlet-class>cm.agence.servlet.SmsServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>SmsServlet</servlet-name>
+        <url-pattern>/sms</url-pattern>
+    </servlet-mapping>
+
+    <!-- ===================================================================
+         PAGE DE BIENVENUE  (redirigée vers le servlet Login)
+         =================================================================== -->
+    <welcome-file-list>
+        <welcome-file>landing</welcome-file>
+    </welcome-file-list>
+
+    <!-- ===================================================================
+         PAGES D'ERREUR
+         (les JSP d'erreur sont servies par forward interne, pas en redirect)
+         =================================================================== -->
+    <error-page>
+        <error-code>404</error-code>
+        <location>/WEB-INF/views/error.jsp</location>
+    </error-page>
+    <error-page>
+        <error-code>500</error-code>
+        <location>/WEB-INF/views/error.jsp</location>
+    </error-page>
+    <error-page>
+        <exception-type>java.lang.Exception</exception-type>
+        <location>/WEB-INF/views/error.jsp</location>
+    </error-page>
+
+    <!-- ===================================================================
+         SESSION
+         =================================================================== -->
     <session-config>
         <session-timeout>30</session-timeout>
         <cookie-config>
             <http-only>true</http-only>
         </cookie-config>
     </session-config>
-
 </web-app>

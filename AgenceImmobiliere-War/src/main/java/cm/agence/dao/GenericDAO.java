@@ -1,43 +1,45 @@
 package cm.agence.dao;
 
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.PersistenceContext;
-import jakarta.transaction.Transactional;
-import java.util.List;
+import cm.agence.util.ConfigUtil;
 
-public abstract class GenericDAO<T, ID> {
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
 
-    @PersistenceContext(unitName = "agencePU")
-    protected EntityManager em;
+/**
+ * Classe de base JDBC compatible Tomcat 10 (sans JNDI).
+ *
+ * <p>Paramètres configurables via propriétés JVM (-D) ou valeurs par défaut :
+ * <ul>
+ *   <li>{@code db.url}      — URL JDBC   (défaut : localhost:3306/agence_immobiliere)</li>
+ *   <li>{@code db.user}     — Utilisateur (défaut : root)</li>
+ *   <li>{@code db.password} — Mot de passe (défaut : vide)</li>
+ * </ul>
+ */
+public abstract class GenericDAO {
 
-    private final Class<T> clazz;
+    private static final String URL = ConfigUtil.getProperty(
+        "db.url",
+        "jdbc:mysql://localhost:3306/agence_immobiliere" +
+        "?createDatabaseIfNotExist=true" +
+        "&serverTimezone=UTC" +
+        "&useSSL=false" +
+        "&allowPublicKeyRetrieval=true"
+    );
 
-    protected GenericDAO(Class<T> clazz) {
-        this.clazz = clazz;
+    private static final String USER     = ConfigUtil.getProperty("db.user",     "root");
+    private static final String PASSWORD = ConfigUtil.getProperty("db.password", "");
+
+    static {
+        try {
+            Class.forName("com.mysql.cj.jdbc.Driver");
+        } catch (ClassNotFoundException e) {
+            throw new ExceptionInInitializerError(
+                "Driver MySQL introuvable. Vérifiez mysql-connector-j dans WEB-INF/lib. " + e);
+        }
     }
 
-    @Transactional
-    public void save(T entity) {
-        em.persist(entity);
-    }
-
-    @Transactional
-    public T update(T entity) {
-        return em.merge(entity);
-    }
-
-    @Transactional
-    public void delete(ID id) {
-        T entity = findById(id);
-        if (entity != null) em.remove(entity);
-    }
-
-    public T findById(ID id) {
-        return em.find(clazz, id);
-    }
-
-    public List<T> findAll() {
-        String jpql = "SELECT e FROM " + clazz.getSimpleName() + " e";
-        return em.createQuery(jpql, clazz).getResultList();
+    protected Connection getConnection() throws SQLException {
+        return DriverManager.getConnection(URL, USER, PASSWORD);
     }
 }

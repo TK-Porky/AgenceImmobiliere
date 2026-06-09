@@ -6,15 +6,15 @@
 <t:layout title="Paiements de loyer" activeMenu="paiements">
 
     <c:if test="${not empty success}">
-        <div class="alert alert-success">✅ ${success}</div>
+        <div class="alert alert-success"><i data-lucide="check-circle-2"></i> ${success}</div>
     </c:if>
     <c:if test="${not empty error}">
-        <div class="alert alert-danger">❌ ${error}</div>
+        <div class="alert alert-danger"><i data-lucide="x-circle"></i> ${error}</div>
     </c:if>
 
     <div class="page-header">
         <div>
-            <h2>💰 Paiements de loyer</h2>
+            <h2><i data-lucide='banknote'></i> Paiements de loyer</h2>
             <p>${fn:length(paiements)} paiement(s) enregistré(s)</p>
         </div>
         <a href="${pageContext.request.contextPath}/servlet/paiements?action=new"
@@ -42,7 +42,7 @@
             <option value="VIREMENT"     ${param.mode=='VIREMENT'    ?'selected':''}>Virement</option>
             <option value="MOBILE_MONEY" ${param.mode=='MOBILE_MONEY'?'selected':''}>Mobile Money</option>
         </select>
-        <button type="submit" class="btn btn-ghost">🔍 Filtrer</button>
+        <button type="submit" class="btn btn-ghost"><i data-lucide="search"></i> Filtrer</button>
         <a href="${pageContext.request.contextPath}/servlet/paiements"
            class="btn btn-ghost">Réinitialiser</a>
         <a href="${pageContext.request.contextPath}/servlet/paiements?export=csv&mois=${param.mois}&mode=${param.mode}"
@@ -70,7 +70,7 @@
                         <c:when test="${empty paiements}">
                             <tr><td colspan="9">
                                 <div class="empty-state">
-                                    <div class="icon">💰</div>
+                                    <div class="empty-icon"><i data-lucide="banknote"></i></div>
                                     <p>Aucun paiement trouvé pour ce filtre</p>
                                 </div>
                             </td></tr>
@@ -127,17 +127,17 @@
                                         <c:choose>
                                             <c:when test="${p.mode == 'MOBILE_MONEY'}">
                                                 <span class="badge badge-warning">
-                                                    📱 Mobile Money
+                                                    <i data-lucide="smartphone"></i> Mobile Money
                                                 </span>
                                             </c:when>
                                             <c:when test="${p.mode == 'VIREMENT'}">
                                                 <span class="badge badge-info">
-                                                    🏦 Virement
+                                                    <i data-lucide="landmark"></i> Virement
                                                 </span>
                                             </c:when>
                                             <c:otherwise>
                                                 <span class="badge badge-gray">
-                                                    💵 Espèces
+                                                    <i data-lucide="banknote"></i> Espèces
                                                 </span>
                                             </c:otherwise>
                                         </c:choose>
@@ -159,7 +159,7 @@
                                         <div class="td-actions">
                                             <a href="${pageContext.request.contextPath}/servlet/rapports?type=quittance&export=pdf&id=${p.id}"
                                                class="btn btn-accent btn-sm"
-                                               target="_blank">📄 Quittance</a>
+                                               target="_blank"><i data-lucide='receipt-text'></i> Quittance</a>
                                             <form method="post"
                                                   action="${pageContext.request.contextPath}/servlet/paiements"
                                                   onsubmit="return confirm('Supprimer ce paiement ? La quittance sera annulée.');"
@@ -168,7 +168,7 @@
                                                 <input type="hidden" name="id"     value="${p.id}"/>
                                                 <button type="submit"
                                                         class="btn btn-danger btn-sm">
-                                                    🗑
+                                                    <i data-lucide='trash-2'></i>
                                                 </button>
                                             </form>
                                         </div>

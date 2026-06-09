@@ -3,43 +3,43 @@
 <%@ taglib prefix="c"  uri="jakarta.tags.core" %>
 <%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
 
-<t:layout title="Locataires" activeMenu="locataires">
+<t:layout title="Propriétaires" activeMenu="proprietaires">
 
     <c:if test="${param.success == '1'}">
-        <div class="alert alert-success">✅ Locataire enregistré avec succès</div>
+        <div class="alert alert-success"><i data-lucide="check-circle-2"></i> Propriétaire enregistré avec succès</div>
     </c:if>
     <c:if test="${param.success == 'deleted'}">
-        <div class="alert alert-success">🗑 Locataire supprimé avec succès</div>
+        <div class="alert alert-success"><i data-lucide="trash-2"></i> Propriétaire supprimé avec succès</div>
     </c:if>
     <c:if test="${param.error == 'constraint'}">
-        <div class="alert alert-danger">❌ Impossible de supprimer : ce locataire possède des contrats ou des paiements enregistrés.</div>
+        <div class="alert alert-danger"><i data-lucide="x-circle"></i> Impossible de supprimer : ce propriétaire possède encore des biens immobiliers enregistrés.</div>
     </c:if>
     <c:if test="${param.error == 'save'}">
-        <div class="alert alert-danger">❌ Erreur lors de l'enregistrement des données.</div>
+        <div class="alert alert-danger"><i data-lucide="x-circle"></i> Erreur lors de l'enregistrement des données.</div>
     </c:if>
 
     <div class="page-header">
         <div>
-            <h2>🧑‍💼 Locataires</h2>
-            <p>${fn:length(locataires)} locataire(s) enregistré(s)</p>
+            <h2><i data-lucide='user'></i> Propriétaires</h2>
+            <p>${fn:length(proprietaires)} propriétaire(s) enregistré(s)</p>
         </div>
-        <a href="${pageContext.request.contextPath}/servlet/locataires?action=new"
-           class="btn btn-primary">+ Nouveau locataire</a>
+        <a href="${pageContext.request.contextPath}/servlet/proprietaires?action=new"
+           class="btn btn-primary">+ Nouveau propriétaire</a>
     </div>
 
     <!-- Barre de recherche -->
     <form method="get"
-          action="${pageContext.request.contextPath}/servlet/locataires"
+          action="${pageContext.request.contextPath}/servlet/proprietaires"
           style="margin-bottom:1rem; display:flex; gap:.5rem; flex-wrap:wrap;">
         <input type="text" name="q" value="${param.q}"
                placeholder="Rechercher par nom, prénom, téléphone..."
                style="flex:1; min-width:220px; padding:.4rem .8rem;
                       border:1px solid var(--gray-200); border-radius:var(--radius-sm);
                       font-size:13px;"/>
-        <button type="submit" class="btn btn-ghost">🔍 Rechercher</button>
-        <a href="${pageContext.request.contextPath}/servlet/locataires"
+        <button type="submit" class="btn btn-ghost"><i data-lucide="search"></i> Rechercher</button>
+        <a href="${pageContext.request.contextPath}/servlet/proprietaires"
            class="btn btn-ghost">Réinitialiser</a>
-        <a href="${pageContext.request.contextPath}/servlet/locataires?export=csv"
+        <a href="${pageContext.request.contextPath}/servlet/proprietaires?export=csv"
            class="btn btn-ghost" style="margin-left:auto;">⬇ Exporter CSV</a>
     </form>
 
@@ -53,30 +53,30 @@
                         <th>Téléphone</th>
                         <th>Email</th>
                         <th>N° Pièce</th>
-                        <th>Profession</th>
-                        <th>Caution versée</th>
-                        <th>Contrats</th>
+                        <th>Adresse</th>
+                        <th>Biens</th>
                         <th>Actions</th>
                     </tr>
                 </thead>
                 <tbody>
                     <c:choose>
-                        <c:when test="${empty locataires}">
-                            <tr><td colspan="9">
+                        <c:when test="${empty proprietaires}">
+                            <tr><td colspan="8">
                                 <div class="empty-state">
-                                    <div class="icon">🧑‍💼</div>
-                                    <p>Aucun locataire trouvé</p>
+                                    <div class="empty-icon"><i data-lucide="user"></i></div>
+                                    <p>Aucun propriétaire trouvé</p>
                                 </div>
                             </td></tr>
                         </c:when>
                         <c:otherwise>
-                            <c:forEach var="l" items="${locataires}">
+                            <c:forEach var="p" items="${proprietaires}">
                                 <tr>
                                     <td style="color:var(--gray-400); font-size:12px;">
-                                        ${l.id}
+                                        ${p.id}
                                     </td>
                                     <td>
                                         <div style="display:flex; align-items:center; gap:8px;">
+                                            <%-- Initiales avatar --%>
                                             <div style="width:32px; height:32px; border-radius:50%;
                                                         background:var(--primary-light);
                                                         color:var(--primary);
@@ -84,18 +84,20 @@
                                                         justify-content:center;
                                                         font-size:11px; font-weight:700;
                                                         flex-shrink:0;">
-                                                ${fn:substring(l.nom,0,1)}${fn:substring(l.prenom,0,1)}
+                                                ${fn:substring(p.nom,0,1)}${fn:substring(p.prenom,0,1)}
                                             </div>
-                                            <strong>${l.nom} ${l.prenom}</strong>
+                                            <div>
+                                                <strong>${p.nom} ${p.prenom}</strong>
+                                            </div>
                                         </div>
                                     </td>
-                                    <td>${l.telephone}</td>
+                                    <td>${p.telephone}</td>
                                     <td>
                                         <c:choose>
-                                            <c:when test="${not empty l.email}">
-                                                <a href="mailto:${l.email}"
+                                            <c:when test="${not empty p.email}">
+                                                <a href="mailto:${p.email}"
                                                    style="color:var(--primary); font-size:13px;">
-                                                   ${l.email}
+                                                   ${p.email}
                                                 </a>
                                             </c:when>
                                             <c:otherwise>
@@ -103,11 +105,12 @@
                                             </c:otherwise>
                                         </c:choose>
                                     </td>
-                                    <td><code>${l.numPiece}</code></td>
-                                    <td>
+                                    <td><code>${p.numPiece}</code></td>
+                                    <td style="max-width:160px; white-space:nowrap;
+                                               overflow:hidden; text-overflow:ellipsis;">
                                         <c:choose>
-                                            <c:when test="${not empty l.profession}">
-                                                ${l.profession}
+                                            <c:when test="${not empty p.adresse}">
+                                                ${p.adresse}
                                             </c:when>
                                             <c:otherwise>
                                                 <span style="color:var(--gray-400);">—</span>
@@ -115,53 +118,26 @@
                                         </c:choose>
                                     </td>
                                     <td>
-                                        <c:choose>
-                                            <c:when test="${l.cautionVersee > 0}">
-                                                <span class="badge badge-success">
-                                                    ${l.cautionVersee} FCFA
-                                                </span>
-                                            </c:when>
-                                            <c:otherwise>
-                                                <span class="badge badge-gray">0 FCFA</span>
-                                            </c:otherwise>
-                                        </c:choose>
-                                    </td>
-                                    <td>
-                                        <%-- Nombre de contrats actifs --%>
-                                        <c:set var="nbActifs" value="0"/>
-                                        <c:forEach var="c" items="${l.contrats}">
-                                            <c:if test="${c.statut == 'ACTIF'}">
-                                                <c:set var="nbActifs" value="${nbActifs + 1}"/>
-                                            </c:if>
-                                        </c:forEach>
-                                        <c:choose>
-                                            <c:when test="${nbActifs > 0}">
-                                                <span class="badge badge-info">
-                                                    ${nbActifs} actif(s)
-                                                </span>
-                                            </c:when>
-                                            <c:otherwise>
-                                                <span class="badge badge-gray">
-                                                    ${fn:length(l.contrats)} total
-                                                </span>
-                                            </c:otherwise>
-                                        </c:choose>
+                                        <%-- Nombre de biens rattachés --%>
+                                        <span class="badge badge-info">
+                                            ${fn:length(p.biens)} bien(s)
+                                        </span>
                                     </td>
                                     <td>
                                         <div class="td-actions">
-                                            <a href="${pageContext.request.contextPath}/servlet/locataires?action=edit&id=${l.id}"
-                                               class="btn btn-ghost btn-sm">✏️ Modifier</a>
+                                            <a href="${pageContext.request.contextPath}/servlet/proprietaires?action=edit&id=${p.id}"
+                                               class="btn btn-ghost btn-sm"><i data-lucide="pencil"></i> Modifier</a>
                                             <form method="post"
-                                                  action="${pageContext.request.contextPath}/servlet/locataires"
-                                                  onsubmit="return confirm('Supprimer ce locataire ?');"
+                                                  action="${pageContext.request.contextPath}/servlet/proprietaires"
+                                                  onsubmit="return confirm('Supprimer ce propriétaire ? Ses biens seront également affectés.');"
                                                   style="margin:0;">
                                                 <input type="hidden" name="action" value="delete"/>
-                                                <input type="hidden" name="id"     value="${l.id}"/>
+                                                <input type="hidden" name="id"     value="${p.id}"/>
                                                 <button type="submit"
                                                         class="btn btn-danger btn-sm"
-                                                        style="${nbActifs > 0 ? 'opacity:0.5; cursor:not-allowed;' : ''}"
-                                                        ${nbActifs > 0 ? 'disabled title="🚫 Impossible de supprimer : ce locataire possède un contrat en cours."' : ''}>
-                                                    🗑
+                                                        style="${fn:length(p.biens) > 0 ? 'opacity:0.5; cursor:not-allowed;' : ''}"
+                                                        ${fn:length(p.biens) > 0 ? 'disabled title="Impossible de supprimer : ce propriétaire possède encore des biens."' : ''}>
+                                                    <i data-lucide='trash-2'></i>
                                                 </button>
                                             </form>
                                         </div>

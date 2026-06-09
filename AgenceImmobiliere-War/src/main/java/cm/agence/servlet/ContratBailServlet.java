@@ -9,9 +9,7 @@ import cm.agence.entity.ContratBail;
 import cm.agence.enums.StatutBien;
 import cm.agence.enums.StatutContrat;
 import cm.agence.util.CsvExporter;
-import jakarta.ejb.EJB;
 import jakarta.servlet.ServletException;
-import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -21,12 +19,18 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-@WebServlet("/servlet/contrats")
 public class ContratBailServlet extends HttpServlet {
 
-    @EJB private ContratBailService contratService;
-    @EJB private LocataireDAO locataireDAO;
-    @EJB private BienImmobilierDAO bienDAO;
+    private ContratBailService contratService;
+    private LocataireDAO locataireDAO;
+    private BienImmobilierDAO bienDAO;
+
+    @Override
+    public void init() throws jakarta.servlet.ServletException {
+        contratService  = new ContratBailService();
+        locataireDAO    = new LocataireDAO();
+        bienDAO         = new BienImmobilierDAO();
+    }
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) 
@@ -61,12 +65,12 @@ public class ContratBailServlet extends HttpServlet {
             }
             
             req.setAttribute("biensDisponibles", dispos);
-            req.getRequestDispatcher("/views/contrats/form.jsp").forward(req, resp);
+            req.getRequestDispatcher("/WEB-INF/views/contrats/form.jsp").forward(req, resp);
             return;
         }
 
         req.setAttribute("contrats", contratService.listerContrats());
-        req.getRequestDispatcher("/views/contrats/list.jsp").forward(req, resp);
+        req.getRequestDispatcher("/WEB-INF/views/contrats/list.jsp").forward(req, resp);
     }
 
     @Override

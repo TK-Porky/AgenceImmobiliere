@@ -28,3 +28,7 @@ Thumbs.db
 # Temp
 temp/
 tmp/
+
+# Configuration locale
+config.properties
+src/main/resources/config.properties

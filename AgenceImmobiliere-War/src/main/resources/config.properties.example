@@ -1,0 +1,14 @@
+# --- CONFIGURATION BASE DE DONNEES ---
+# db.url=jdbc:mysql://localhost:3306/agence_immobiliere?serverTimezone=UTC
+# db.user=root
+# db.password=
+
+# --- CONFIGURATION AFRICA'S TALKING SMS ---
+# Username: 'sandbox' pour les tests, ou votre nom d'application AT en production
+sms.at.username=sandbox
+
+# API Key: Reçu depuis le tableau de bord Africa's Talking
+sms.at.apikey=VOTRE_CLE_ICI
+
+# Sender ID: Optionnel (laisser vide pour sandbox)
+# sms.at.sender=AGENCE

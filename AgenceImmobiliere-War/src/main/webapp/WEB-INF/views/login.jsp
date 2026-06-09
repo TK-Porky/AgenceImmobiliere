@@ -85,18 +85,18 @@
 <body>
     <div class="login-card">
         <div class="login-logo">
-            <div class="icon">🏘</div>
+            <div class="icon"><i data-lucide="building-2"></i></div>
             <h1>Agence Immobilière</h1>
             <p>Groupe 14 - Jakarta EE / WildFly</p>
         </div>
 
         <c:if test="${not empty error}">
-            <div class="alert-danger">❌ ${error}</div>
+            <div class="alert-danger"><i data-lucide="x-circle"></i> ${error}</div>
         </c:if>
         
         <c:if test="${not empty success}">
             <div style="background:#EAF3DE;color:#3B6D11;padding:.6rem .85rem;border-radius:8px;font-size:13px;margin-bottom:1rem;border-left:3px solid #3B6D11;">
-                ✅ ${success}
+                <i data-lucide="check-circle-2"></i> ${success}
             </div>
         </c:if>
 

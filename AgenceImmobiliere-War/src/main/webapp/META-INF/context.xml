@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Configuration DataSource pour Tomcat 10.
+    Ce fichier est embarqué dans le WAR (META-INF/context.xml).
+    Adapter username/password/url si nécessaire.
+-->
+<Context>
+    <Resource name="jdbc/AgenceDS"
+              auth="Container"
+              type="javax.sql.DataSource"
+              driverClassName="com.mysql.cj.jdbc.Driver"
+              url="jdbc:mysql://localhost:3306/agence_immobiliere?createDatabaseIfNotExist=true&amp;serverTimezone=UTC&amp;useSSL=false&amp;allowPublicKeyRetrieval=true"
+              username="root"
+              password=""
+              maxTotal="10"
+              maxIdle="5"
+              maxWaitMillis="10000"
+              validationQuery="SELECT 1"/>
+</Context>

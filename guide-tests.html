@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Guide de Tests — Agence Immobilière</title>
+<style>
+:root{
+  --green:#0F6E56;--green-dark:#085041;--green-light:#E1F5EE;
+  --amber:#EF9F27;--amber-light:#FAEEDA;
+  --red:#E24B4A;--red-light:#FCEBEB;
+  --blue:#2563EB;--blue-light:#EFF6FF;
+  --gray-50:#F8F9FA;--gray-100:#F1EFE8;--gray-200:#D3D1C7;
+  --gray-400:#888780;--gray-600:#5F5E5A;--gray-800:#2C2C2A;
+  --white:#fff;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;color:var(--gray-800);
+  background:var(--gray-100);line-height:1.6}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+
+/* ── LAYOUT ── */
+.layout{display:flex;min-height:100vh}
+.sidebar{
+  width:260px;background:var(--green-dark);color:#fff;
+  position:fixed;top:0;left:0;height:100vh;overflow-y:auto;
+  display:flex;flex-direction:column;
+}
+.sidebar-brand{padding:1.5rem 1.25rem .75rem;border-bottom:1px solid rgba(255,255,255,.1)}
+.sidebar-brand h1{font-size:15px;font-weight:800;margin-bottom:2px}
+.sidebar-brand p{font-size:11px;color:rgba(255,255,255,.5)}
+.sidebar nav{padding:.5rem 0;flex:1}
+.sidebar-section{font-size:10px;font-weight:700;text-transform:uppercase;
+  letter-spacing:1px;color:rgba(255,255,255,.35);padding:.6rem 1.25rem .2rem}
+.sidebar a{display:flex;align-items:center;gap:8px;padding:.4rem 1.25rem;
+  font-size:13px;color:rgba(255,255,255,.75);transition:all .15s}
+.sidebar a:hover,.sidebar a.active{background:rgba(255,255,255,.1);color:#fff;text-decoration:none}
+.sidebar a span{font-size:9px;background:var(--amber);color:#fff;
+  border-radius:10px;padding:1px 6px;font-weight:700}
+
+.content{margin-left:260px;padding:2.5rem;max-width:calc(100% - 260px)}
+.content-inner{max-width:820px;margin:0 auto}
+
+/* ── TYPOGRAPHY ── */
+.doc-title{font-size:2rem;font-weight:900;color:var(--green-dark);margin-bottom:.5rem}
+.doc-meta{font-size:13px;color:var(--gray-400);border-bottom:2px solid var(--gray-200);
+  padding-bottom:1rem;margin-bottom:2.5rem}
+
+h2.section-head{
+  font-size:1.25rem;font-weight:800;color:var(--green-dark);
+  border-left:4px solid var(--green);padding-left:.75rem;
+  margin:2.5rem 0 1.25rem;scroll-margin-top:2rem;
+}
+h3.sub-head{font-size:1rem;font-weight:700;margin:1.5rem 0 .6rem;color:var(--gray-800)}
+p{margin-bottom:.75rem;font-size:14.5px}
+ul,ol{padding-left:1.5rem;margin-bottom:.75rem}
+li{font-size:14.5px;margin-bottom:.3rem}
+
+/* ── CARDS ── */
+.card{background:var(--white);border:1px solid var(--gray-200);
+  border-radius:12px;padding:1.25rem;margin-bottom:1.25rem;
+  box-shadow:0 1px 4px rgba(0,0,0,.06)}
+
+/* ── CALLOUTS ── */
+.callout{border-radius:8px;padding:.85rem 1rem;margin-bottom:1rem;
+  display:flex;gap:.75rem;align-items:flex-start;font-size:13.5px}
+.callout-icon{font-size:18px;flex-shrink:0;margin-top:2px}
+.callout.tip   {background:var(--green-light);border-left:4px solid var(--green)}
+.callout.warn  {background:var(--amber-light);border-left:4px solid var(--amber)}
+.callout.danger{background:var(--red-light);  border-left:4px solid var(--red)}
+.callout.info  {background:var(--blue-light); border-left:4px solid var(--blue)}
+
+/* ── CODE ── */
+code{background:var(--gray-100);border:1px solid var(--gray-200);
+  border-radius:4px;padding:.1rem .4rem;font-size:13px;font-family:monospace}
+pre{background:var(--gray-800);color:#e2e8f0;border-radius:10px;
+  padding:1rem 1.25rem;overflow-x:auto;font-size:13px;line-height:1.7;
+  margin-bottom:1rem;font-family:monospace}
+pre .c{color:#6B8F71}
+pre .k{color:#93C5FD}
+pre .s{color:#86EFAC}
+
+/* ── STEPS ── */
+.steps{counter-reset:step;list-style:none;padding:0}
+.steps li{
+  counter-increment:step;display:flex;gap:1rem;margin-bottom:1.1rem;
+  align-items:flex-start
+}
+.steps li::before{
+  content:counter(step);min-width:28px;height:28px;
+  background:var(--green);color:#fff;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:800;flex-shrink:0;margin-top:2px
+}
+.steps li p{margin:0}
+
+/* ── TABLE ── */
+table.test-table{width:100%;border-collapse:collapse;font-size:13.5px;margin-bottom:1rem}
+table.test-table th{background:var(--gray-50);color:var(--gray-600);
+  text-align:left;padding:.55rem .85rem;border-bottom:2px solid var(--gray-200);
+  font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+table.test-table td{padding:.6rem .85rem;border-bottom:1px solid var(--gray-100);vertical-align:top}
+table.test-table tr:hover td{background:var(--gray-50)}
+.pass{color:var(--green);font-weight:700}
+.check{display:inline-block;width:16px;height:16px;background:var(--green);
+  border-radius:50%;margin-right:4px;vertical-align:middle}
+
+/* ── BADGE ── */
+.badge{display:inline-block;padding:.15rem .55rem;border-radius:20px;
+  font-size:11px;font-weight:700}
+.badge-green {background:var(--green-light);color:var(--green)}
+.badge-amber {background:var(--amber-light);color:#854F0B}
+.badge-red   {background:var(--red-light);  color:var(--red)}
+.badge-blue  {background:var(--blue-light); color:var(--blue)}
+
+/* ── INDEX ── */
+.toc-grid{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-bottom:2rem}
+.toc-item{background:var(--white);border:1px solid var(--gray-200);
+  border-radius:8px;padding:.65rem .9rem;font-size:13px;display:flex;
+  align-items:center;gap:.5rem}
+.toc-num{font-weight:800;color:var(--green);width:22px}
+
+/* ── SCREEN MOCKUP ── */
+.screen{background:var(--gray-800);border-radius:10px;overflow:hidden;margin-bottom:1rem}
+.screen-bar{background:#3A3A38;padding:.4rem .85rem;display:flex;gap:6px;align-items:center}
+.screen-dot{width:10px;height:10px;border-radius:50%}
+.screen-body{background:var(--gray-50);padding:1rem;font-size:12.5px;font-family:monospace}
+.screen-url{flex:1;background:var(--gray-800);color:var(--gray-400);
+  border-radius:4px;padding:.2rem .6rem;font-size:11.5px;font-family:monospace;margin-left:8px}
+
+@media print{.sidebar{display:none}.content{margin-left:0;max-width:100%;padding:1rem}}
+@media(max-width:780px){.sidebar{display:none}.content{margin-left:0;max-width:100%}.toc-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="layout">
+
+<!-- ═══════════ SIDEBAR ═══════════ -->
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <h1>📋 Guide de Tests</h1>
+    <p>Agence Immobilière · ICT 318</p>
+  </div>
+  <nav>
+    <p class="sidebar-section">Prérequis</p>
+    <a href="#s1">1. Environnement</a>
+    <a href="#s2">2. Base de données</a>
+    <a href="#s3">3. Déploiement</a>
+    <p class="sidebar-section">Fonctionnalités</p>
+    <a href="#s4">4. Authentification</a>
+    <a href="#s5">5. Propriétaires</a>
+    <a href="#s6">6. Biens immobiliers</a>
+    <a href="#s7">7. Locataires</a>
+    <a href="#s8">8. Contrats de bail</a>
+    <a href="#s9">9. Paiements de loyer</a>
+    <p class="sidebar-section">Exports & Rapports</p>
+    <a href="#s10">10. Génération PDF</a>
+    <a href="#s11">11. Export CSV</a>
+    <a href="#s12">12. Rapports statistiques</a>
+    <a href="#s13">13. Notifications SMS</a>
+    <p class="sidebar-section">Annexes</p>
+    <a href="#s14">14. Données de test</a>
+    <a href="#s15">15. Résolution d'erreurs</a>
+  </nav>
+</aside>
+
+<!-- ═══════════ CONTENU ═══════════ -->
+<main class="content">
+<div class="content-inner">
+
+<p class="doc-title">Guide de Tests — Agence Immobilière</p>
+<p class="doc-meta">
+  Version 1.0 &nbsp;·&nbsp; Jakarta EE 10 &nbsp;·&nbsp; JDBC + MySQL &nbsp;·&nbsp;
+  Licence 3 · Groupe 14 · ICT 318 · 2024–2025
+</p>
+
+<!-- TABLE DES MATIÈRES -->
+<div class="card">
+  <h3 class="sub-head" style="margin-top:0">Table des matières</h3>
+  <div class="toc-grid">
+    <a class="toc-item" href="#s1"><span class="toc-num">01</span> Environnement requis</a>
+    <a class="toc-item" href="#s2"><span class="toc-num">02</span> Base de données MySQL</a>
+    <a class="toc-item" href="#s3"><span class="toc-num">03</span> Déploiement WAR (Tomcat)</a>
+    <a class="toc-item" href="#s4"><span class="toc-num">04</span> Authentification</a>
+    <a class="toc-item" href="#s5"><span class="toc-num">05</span> Gestion propriétaires</a>
+    <a class="toc-item" href="#s6"><span class="toc-num">06</span> Gestion biens immobiliers</a>
+    <a class="toc-item" href="#s7"><span class="toc-num">07</span> Gestion locataires</a>
+    <a class="toc-item" href="#s8"><span class="toc-num">08</span> Contrats de bail</a>
+    <a class="toc-item" href="#s9"><span class="toc-num">09</span> Paiements de loyer</a>
+    <a class="toc-item" href="#s10"><span class="toc-num">10</span> Génération PDF</a>
+    <a class="toc-item" href="#s11"><span class="toc-num">11</span> Export CSV</a>
+    <a class="toc-item" href="#s12"><span class="toc-num">12</span> Rapports statistiques</a>
+    <a class="toc-item" href="#s13"><span class="toc-num">13</span> Notifications SMS</a>
+    <a class="toc-item" href="#s14"><span class="toc-num">14</span> Données de test</a>
+    <a class="toc-item" href="#s15"><span class="toc-num">15</span> Résolution d'erreurs</a>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     §1 — ENVIRONNEMENT
+══════════════════════════════════════════════════════ -->
+<h2 class="section-head" id="s1">1. Environnement requis</h2>
+
+<div class="callout info">
+  <span class="callout-icon">ℹ️</span>
+  <div>Ce guide couvre le déploiement via <strong>XAMPP + Tomcat</strong>.
+  Pour WildFly/GlassFish, les étapes de déploiement diffèrent (hot-deploy via
+  <code>deployments/</code> ou console d'administration).</div>
+</div>
+
+<table class="test-table">
+  <thead><tr><th>Composant</th><th>Version minimale</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Java (JDK)</strong></td><td>17+</td><td>Variable <code>JAVA_HOME</code> requise</td></tr>
+    <tr><td><strong>Apache Tomcat</strong></td><td>10.1+</td><td>Inclus dans XAMPP 8.x ou téléchargeable séparément</td></tr>
+    <tr><td><strong>MySQL</strong></td><td>8.0+</td><td>Inclus dans XAMPP, port 3306</td></tr>
+    <tr><td><strong>Maven</strong></td><td>3.8+</td><td>Pour compiler le projet</td></tr>
+    <tr><td><strong>Navigateur</strong></td><td>Chrome / Firefox / Edge</td><td>Dernier version recommandée</td></tr>
+    <tr><td><strong>Modem GSM</strong></td><td>USB 2G/3G</td><td>Optionnel — requis pour les SMS</td></tr>
+  </tbody>
+</table>
+
+<h3 class="sub-head">1.1 Vérifier Java</h3>
+<pre>java -version
+# doit afficher : java version "17.x.x" ou supérieur
+
+mvn -version
+# doit afficher : Apache Maven 3.x.x</pre>
+
+<h3 class="sub-head">1.2 Lancer XAMPP</h3>
+<ol class="steps">
+  <li><p>Ouvrir le <strong>Panneau de contrôle XAMPP</strong>.</p></li>
+  <li><p>Démarrer <strong>Apache</strong> (port 80) et <strong>MySQL</strong> (port 3306).</p></li>
+  <li><p>Vérifier que Tomcat est bien configuré dans XAMPP — ou le lancer séparément
+      depuis <code>%CATALINA_HOME%\bin\startup.bat</code> (Windows) / <code>startup.sh</code> (Linux).</p></li>
+  <li><p>Ouvrir <a href="http://localhost:8080" target="_blank">http://localhost:8080</a> → page d'accueil Tomcat visible.</p></li>
+</ol>
+
+<div class="callout warn">
+  <span class="callout-icon">⚠️</span>
+  <div>XAMPP inclut Tomcat 9 par défaut. L'application requiert <strong>Tomcat 10.1+</strong> (Jakarta EE 10).
+  Si nécessaire, téléchargez Tomcat 10.1 sur
+  <a href="https://tomcat.apache.org/download-10.cgi" target="_blank">tomcat.apache.org</a>
+  et remplacez ou utilisez-le en parallèle sur le port 8080.</div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     §2 — BASE DE DONNÉES
+══════════════════════════════════════════════════════ -->
+<h2 class="section-head" id="s2">2. Création de la base de données</h2>
+
+<h3 class="sub-head">2.1 Via phpMyAdmin (XAMPP)</h3>
+<ol class="steps">
+  <li><p>Ouvrir <a href="http://localhost/phpmyadmin" target="_blank">http://localhost/phpmyadmin</a>.</p></li>
+  <li><p>Onglet <strong>SQL</strong> → coller le contenu de <code>database.sql</code> (à la racine du projet).</p></li>
+  <li><p>Cliquer <strong>Exécuter</strong>. La base <code>agence_immobiliere</code> est créée avec ses 5 tables.</p></li>
+</ol>
+
+<h3 class="sub-head">2.2 Via ligne de commande</h3>
+<pre>mysql -u root -p &lt; database.sql
+# Mot de passe MySQL XAMPP : vide par défaut</pre>
+
+<h3 class="sub-head">2.3 Vérification des tables créées</h3>
+<pre>USE agence_immobiliere;
+SHOW TABLES;
+<span class="c">-- Résultat attendu :</span>
+<span class="s">proprietaire</span>
+<span class="s">bien_immobilier</span>
+<span class="s">locataire</span>
+<span class="s">contrat_bail</span>
+<span class="s">paiement_loyer</span></pre>
+
+<div class="callout tip">
+  <span class="callout-icon">💡</span>
+  <div>La DataSource est déclarée dans <code>web.xml</code> avec l'URL
+  <code>jdbc:mysql://localhost:3306/agence_immobiliere</code>, user <code>root</code>,
+  mot de passe vide. Adaptez si votre configuration MySQL est différente.</div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     §3 — DÉPLOIEMENT
+══════════════════════════════════════════════════════ -->
+<h2 class="section-head" id="s3">3. Compilation et déploiement</h2>
+
+<h3 class="sub-head">3.1 Compiler le projet Maven</h3>
+<pre><span class="c"># Depuis la racine du projet (là où se trouve pom.xml parent)</span>
+mvn clean package -DskipTests
+
+<span class="c"># Le WAR est généré ici :</span>
+AgenceImmobiliere-War/target/AgenceImmobiliere-1.0-SNAPSHOT.war</pre>
+
+<h3 class="sub-head">3.2 Déploiement dans Tomcat</h3>
+<ol class="steps">
+  <li><p>Copier le fichier <code>AgenceImmobiliere-1.0-SNAPSHOT.war</code> dans
+      le dossier <code>webapps/</code> de Tomcat.</p></li>
+  <li><p>Tomcat déploie automatiquement le WAR au démarrage ou en hot-deploy.</p></li>
+  <li><p>Vérifier les logs Tomcat (<code>logs/catalina.out</code>) — aucune exception au démarrage.</p></li>
+  <li><p>Ouvrir dans le navigateur :</p>
+      <div class="screen">
+        <div class="screen-bar">
+          <div class="screen-dot" style="background:#FF5F56"></div>
+          <div class="screen-dot" style="background:#FFBD2E"></div>
+          <div class="screen-dot" style="background:#27C93F"></div>
+          <code class="screen-url">http://localhost:8080/AgenceImmobiliere-1.0-SNAPSHOT/landing</code>
+        </div>
+        <div class="screen-body">→ Landing page de l'application visible ✓</div>
+      </div>
+  </li>
+</ol>
+
+<div class="callout tip">
+  <span class="callout-icon">💡</span>
+  <div>Pour renommer le contexte : renommez le WAR en <code>agence.war</code>
+  avant de le copier → URL raccourcie : <code>http://localhost:8080/agence/</code></div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     §4 — AUTHENTIFICATION
+══════════════════════════════════════════════════════ -->
+<h2 class="section-head" id="s4">4. Authentification</h2>
+
+<table class="test-table">
+  <thead><tr><th>Test</th><th>Action</th><th>Résultat attendu</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><span class="badge badge-green">TC-01</span> Accès direct protégé</td>
+      <td>Saisir <code>/servlet/biens</code> sans être connecté</td>
+      <td>Redirection vers <code>/login</code></td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-green">TC-02</span> Connexion valide</td>
+      <td>Login : <code>admin</code> / MdP : <code>admin</code></td>
+      <td>Redirection vers le dashboard</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-amber">TC-03</span> Connexion invalide</td>
+      <td>Login : <code>test</code> / MdP : <code>wrong</code></td>
+      <td>Message d'erreur « Identifiants invalides »</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-green">TC-04</span> Déconnexion</td>
+      <td>Cliquer « Déconnexion » dans la topbar</td>
+      <td>Session supprimée, retour sur <code>/login</code></td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-green">TC-05</span> Accès JSP direct</td>
+      <td>Saisir <code>/WEB-INF/views/dashboard.jsp</code></td>
+      <td>Erreur 404 — les JSP dans WEB-INF ne sont pas accessibles directement</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ══════════════════════════════════════════════════════
+     §5 — PROPRIÉTAIRES
+══════════════════════════════════════════════════════ -->
+<h2 class="section-head" id="s5">5. Gestion des propriétaires</h2>
+<p>URL : <code>/servlet/proprietaires</code></p>
+
+<ol class="steps">
+  <li><p><strong>Créer un propriétaire</strong> — Cliquer « Nouveau propriétaire », remplir tous les champs obligatoires (Nom, Prénom, Téléphone, N° Pièce) et soumettre. → Ligne visible dans la liste.</p></li>
+  <li><p><strong>Modifier</strong> — Cliquer l'icône <em>crayon</em> sur une ligne → formulaire pré-rempli → modifier le téléphone → sauvegarder. → Modification visible immédiatement.</p></li>
+  <li><p><strong>Supprimer sans bien lié</strong> — Supprimer un propriétaire sans biens → succès.</p></li>
+  <li><p><strong>Supprimer avec bien lié</strong> — Tenter de supprimer un propriétaire ayant des biens → message d'erreur de contrainte.</p></li>
+  <li><p><strong>Export CSV</strong> — Cliquer le bouton CSV → fichier <code>proprietaires.csv</code> téléchargé avec BOM UTF-8 (lisible sous Excel).</p></li>
+</ol>
+
+<div class="callout tip">
+  <span class="callout-icon">💡</span>
+  <div>Créez au moins <strong>2 propriétaires</strong> pour les tests suivants.
+  Utilisez les données de la section §14.</div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     §6 — BIENS
+══════════════════════════════════════════════════════ -->
+<h2 class="section-head" id="s6">6. Gestion des biens immobiliers</h2>
+<p>URL : <code>/servlet/biens</code></p>
+
+<ol class="steps">
+  <li><p><strong>Créer un bien</strong> — Remplir référence auto-générée, type (APPARTEMENT), adresse, loyer mensuel, propriétaire. La référence <code>IMM-0001</code> est générée automatiquement.</p></li>
+  <li><p><strong>Statut initial</strong> — Le bien nouvellement créé doit apparaître avec le statut <span class="badge badge-green">DISPONIBLE</span>.</p></li>
+  <li><p><strong>Upload photo</strong> — Joindre une image JPEG (&lt; 10 Mo). Le nom de fichier doit être enregistré en base.</p></li>
+  <li><p><strong>Filtrer par statut</strong> — Tester les filtres DISPONIBLE / LOUE / EN_TRAVAUX.</p></li>
+  <li><p><strong>Cohérence statut contrat</strong> — Après création d'un contrat ACTIF sur ce bien (§8), revenir ici : le statut doit être passé à <span class="badge badge-blue">LOUÉ</span>.</p></li>
+</ol>
+
+<!-- ══════════════════════════════════════════════════════
+     §7 — LOCATAIRES
+══════════════════════════════════════════════════════ -->
+<h2 class="section-head" id="s7">7. Gestion des locataires</h2>
+<p>URL : <code>/servlet/locataires</code></p>
+
+<ol class="steps">
+  <li><p><strong>Créer un locataire</strong> — Remplir Nom, Prénom, Téléphone (format international recommandé : <code>+237 6XX XXX XXX</code>), N° Pièce CNI, Caution versée.</p></li>
+  <li><p><strong>Modifier</strong> — Corriger le numéro de téléphone et sauvegarder.</p></li>
+  <li><p><strong>Recherche</strong> — Utiliser le champ de recherche pour filtrer par nom.</p></li>
+  <li><p><strong>Suppression protégée</strong> — Un locataire avec un contrat actif ne peut pas être supprimé → message d'erreur.</p></li>
+</ol>
+
+<div class="callout tip">
+  <span class="callout-icon">💡</span>
+  <div>Le champ <strong>Téléphone</strong> est utilisé pour l'envoi des SMS (section §13).
+  Saisir un numéro valide et joignable pour tester les notifications.</div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     §8 — CONTRATS
+══════════════════════════════════════════════════════ -->
+<h2 class="section-head" id="s8">8. Contrats de bail</h2>
+<p>URL : <code>/servlet/contrats</code></p>
+
+<ol class="steps">
+  <li><p><strong>Créer un contrat</strong> — Sélectionner un bien DISPONIBLE, un locataire, définir une date de début, un loyer mensuel et le jour d'échéance (ex : 5). Laisser date de fin vide pour durée indéterminée.</p></li>
+  <li><p><strong>Mise à jour statut bien</strong> — Vérifier dans <code>/servlet/biens</code> que le bien est passé à <span class="badge badge-blue">LOUÉ</span>.</p></li>
+  <li><p><strong>Générer le bail PDF</strong> — Sur la ligne du contrat, cliquer « Générer PDF bail » → document PDF s'ouvre dans un nouvel onglet.</p></li>
+  <li><p><strong>Résiliation</strong> — Modifier le contrat, passer le statut à RÉSILIÉ → le bien repasse à DISPONIBLE.</p></li>
+  <li><p><strong>Suppression protégée</strong> — Un contrat ACTIF ne peut pas être supprimé (bouton désactivé).</p></li>
+</ol>
+
+<table class="test-table" style="margin-top:.75rem">
+  <thead><tr><th>Champ</th><th>Valeur exemple</th><th>Validation</th></tr></thead>
+  <tbody>
+    <tr><td>Date début</td><td>2024-01-01</td><td>Obligatoire</td></tr>
+    <tr><td>Date fin</td><td>(vide)</td><td>Durée indéterminée</td></tr>
+    <tr><td>Loyer mensuel</td><td>75 000 FCFA</td><td>> 0</td></tr>
+    <tr><td>Jour d'échéance</td><td>5</td><td>Entre 1 et 28</td></tr>
+    <tr><td>Statut</td><td>ACTIF</td><td>ACTIF / RÉSILIÉ / EXPIRÉ</td></tr>
+  </tbody>
+</table>
+
+<!-- ══════════════════════════════════════════════════════
+     §9 — PAIEMENTS
+══════════════════════════════════════════════════════ -->
+<h2 class="section-head" id="s9">9. Paiements de loyer</h2>
+<p>URL : <code>/servlet/paiements</code></p>
+
+<ol class="steps">
+  <li><p><strong>Enregistrer un paiement</strong> — Sélectionner un contrat actif, saisir le mois concerné (<code>2024-01</code>), le montant payé, le mode (ESPECES / VIREMENT / MOBILE_MONEY). Un numéro de quittance <code>QT-2024-01-001</code> est généré automatiquement.</p></li>
+  <li><p><strong>Doublon mois</strong> — Tenter d'enregistrer un 2e paiement pour le même contrat et le même mois → message d'erreur « Un paiement existe déjà ».</p></li>
+  <li><p><strong>Pénalité de retard</strong> — Saisir une pénalité (ex : 5 000 FCFA) → apparaît dans la quittance PDF.</p></li>
+  <li><p><strong>Générer quittance PDF</strong> — Cliquer l'icône quittance → PDF avec nom locataire, bien, mois, montant, mode et signature.</p></li>
+</ol>
+
+<!-- ══════════════════════════════════════════════════════
+     §10 — PDF
+══════════════════════════════════════════════════════ -->
+<h2 class="section-head" id="s10">10. Génération de PDF</h2>
+
+<h3 class="sub-head">10.1 Quittance de loyer</h3>
+<p>Via <code>/servlet/paiements?action=quittance&amp;id={ID}</code></p>
+<ul>
+  <li>Le PDF doit s'ouvrir <em>inline</em> dans le navigateur (header <code>Content-Disposition: inline</code>).</li>
+  <li>Vérifier la présence : N° Quittance, Locataire, Bien, Mois, Montant payé, Mode, Pénalité (si > 0), Signature.</li>
+  <li>Le nom du fichier doit être <code>quittance-QT-2024-01-001.pdf</code>.</li>
+</ul>
+
+<h3 class="sub-head">10.2 Contrat de bail PDF</h3>
+<p>Via <code>/servlet/rapports?type=contrat&amp;export=pdf&amp;id={ID}</code></p>
+<ul>
+  <li>Vérifier : coordonnées propriétaire, locataire, bien, durée, loyer mensuel.</li>
+</ul>
+
+<h3 class="sub-head">10.3 Rapport d'occupation PDF</h3>
+<p>Via <code>/servlet/rapports?type=occupation&amp;export=pdf</code></p>
+<ul>
+  <li>Tableau récapitulatif : tous les biens avec statut, propriétaire, locataire actif.</li>
+  <li>Ligne de synthèse : total biens, loués, taux d'occupation.</li>
+</ul>
+
+<h3 class="sub-head">10.4 Rapport loyers mensuels PDF</h3>
+<p>Via <code>/servlet/rapports?type=loyers&amp;export=pdf</code></p>
+<ul>
+  <li>Filtrer par période (ex : <code>moisDebut=2024-01</code>, <code>moisFin=2024-12</code>).</li>
+  <li>Vérifier totaux collecté vs attendu et taux de collecte.</li>
+</ul>
+
+<div class="callout warn">
+  <span class="callout-icon">⚠️</span>
+  <div>Si le PDF ne s'affiche pas : vérifier que les dépendances iText 7 sont bien packagées dans
+  le WAR (<code>WEB-INF/lib/kernel-7.2.5.jar</code>, <code>layout-7.2.5.jar</code>, <code>io-7.2.5.jar</code>).</div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     §11 — CSV
+══════════════════════════════════════════════════════ -->
+<h2 class="section-head" id="s11">11. Export CSV</h2>
+
+<table class="test-table">
+  <thead><tr><th>Export</th><th>URL</th><th>Fichier généré</th></tr></thead>
+  <tbody>
+    <tr><td>Propriétaires</td><td><code>/servlet/proprietaires?export=csv</code></td><td><code>proprietaires.csv</code></td></tr>
+    <tr><td>Biens</td><td><code>/servlet/biens?export=csv</code></td><td><code>biens_immobiliers.csv</code></td></tr>
+    <tr><td>Locataires</td><td><code>/servlet/locataires?export=csv</code></td><td><code>locataires.csv</code></td></tr>
+    <tr><td>Contrats</td><td><code>/servlet/contrats?export=csv</code></td><td><code>contrats_bail.csv</code></td></tr>
+    <tr><td>Paiements</td><td><code>/servlet/paiements?export=csv</code></td><td><code>paiements_loyer.csv</code></td></tr>
+    <tr><td>Rapport occupation</td><td><code>/servlet/rapports?type=occupation&amp;export=csv</code></td><td><code>rapport_occupation.csv</code></td></tr>
+    <tr><td>Loyers mensuels</td><td><code>/servlet/rapports?type=loyers&amp;export=csv</code></td><td><code>loyers_mensuels.csv</code></td></tr>
+  </tbody>
+</table>
+
+<p>Vérifier dans Excel que :</p>
+<ul>
+  <li>Le fichier s'ouvre sans problème d'encodage (BOM UTF-8 intégré).</li>
+  <li>Le séparateur est le point-virgule <code>;</code>.</li>
+  <li>Les champs avec virgule ou point-virgule sont bien entre guillemets.</li>
+</ul>
+
+<!-- ══════════════════════════════════════════════════════
+     §12 — RAPPORTS
+══════════════════════════════════════════════════════ -->
+<h2 class="section-head" id="s12">12. Rapports statistiques</h2>
+
+<h3 class="sub-head">12.1 Taux d'occupation</h3>
+<p>URL : <code>/servlet/rapports?type=occupation</code></p>
+<ul>
+  <li>Vérifier les compteurs : total biens, loués, disponibles, en travaux, à vendre.</li>
+  <li>Appliquer un filtre par statut (LOUE) → tableau filtré.</li>
+  <li>Appliquer un filtre par type de bien (APPARTEMENT) → tableau filtré.</li>
+</ul>
+
+<h3 class="sub-head">12.2 Loyers mensuels</h3>
+<p>URL : <code>/servlet/rapports?type=loyers</code></p>
+<ul>
+  <li>Vérifier : Mois, Nb paiements, Total collecté, Total attendu, Écart, Taux %.</li>
+  <li>Tester le filtre par période (mois début → mois fin).</li>
+  <li>Vérifier les totaux en bas de tableau.</li>
+</ul>
+
+<!-- ══════════════════════════════════════════════════════
+     §13 — SMS
+══════════════════════════════════════════════════════ -->
+<h2 class="section-head" id="s13">13. Notifications SMS</h2>
+<p>URL : <code>/sms</code></p>
+
+<div class="callout warn">
+  <span class="callout-icon">⚠️</span>
+  <div><strong>Pré-requis matériel :</strong> un modem GSM USB (Huawei, ZTE…) branché
+  sur un port COM / TTY. Configurer le port via la propriété JVM :
+  <code>-Dsms.modem.port=COM3</code> (Windows) ou <code>-Dsms.modem.port=/dev/ttyUSB0</code> (Linux).</div>
+</div>
+
+<h3 class="sub-head">13.1 Configuration du modem</h3>
+<p>Ajouter les options JVM dans la configuration Tomcat (<code>CATALINA_OPTS</code>) :</p>
+<pre>CATALINA_OPTS="-Dsms.modem.port=COM3 -Dsms.modem.baud=19200 -Dsms.modem.manuf=Huawei"</pre>
+
+<p>Au démarrage de Tomcat, le log doit afficher :</p>
+<pre>INFO: [SmsService] SMSLib démarré — port : COM3</pre>
+
+<p>Si le modem n'est pas disponible, le statut affiche <span class="badge badge-red">Modem : Hors ligne</span>
+et les boutons d'envoi sont désactivés.</p>
+
+<h3 class="sub-head">13.2 Test : Relance loyer impayé</h3>
+<ol class="steps">
+  <li><p>S'assurer qu'un contrat actif existe avec un loyer non payé pour le mois courant et que le jour d'échéance est dépassé.</p></li>
+  <li><p>Naviguer vers <code>/sms</code> → Cliquer <strong>« Envoyer les relances »</strong>.</p></li>
+  <li><p>Message reçu sur le mobile du locataire :<br/>
+      <code>Loyer de 2024-06 pour IMM-0001 - Yaoundé non recu. Echeance depassee depuis 5 jours</code></p></li>
+</ol>
+
+<h3 class="sub-head">13.3 Test : Alerte expiration bail</h3>
+<ol class="steps">
+  <li><p>Créer un contrat avec date de fin = aujourd'hui + 25 jours (dans la fenêtre des 30 jours).</p></li>
+  <li><p>Naviguer vers <code>/sms</code> → Cliquer <strong>« Envoyer les alertes »</strong>.</p></li>
+  <li><p>Message reçu :<br/>
+      <code>Le bail de Jean Dupont pour le IMM-0001 - Yaoundé expire dans 25 Jours.</code></p></li>
+</ol>
+
+<div class="callout tip">
+  <span class="callout-icon">💡</span>
+  <div>Sans modem physique, vous pouvez tester l'envoi SMS via un simulateur
+  GSM comme <strong>Gammu</strong> en mode fake ou en configurant une passerelle HTTP
+  (ex : Africa's Talking) en remplaçant la classe <code>SerialModemGateway</code> par
+  un <code>HttpGateway</code> dans <code>SmsService.java</code>.</div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     §14 — DONNÉES DE TEST
+══════════════════════════════════════════════════════ -->
+<h2 class="section-head" id="s14">14. Jeu de données de test</h2>
+
+<h3 class="sub-head">Propriétaires</h3>
+<pre>INSERT INTO proprietaire(nom,prenom,telephone,email,num_piece,adresse) VALUES
+  ('Mbarga','Hélène','+237677001122','h.mbarga@mail.cm','CNI-CM-001','Yaoundé, Bastos'),
+  ('Nkeng','Paul','+237699334455','p.nkeng@mail.cm','CNI-CM-002','Douala, Bonapriso');</pre>
+
+<h3 class="sub-head">Biens immobiliers</h3>
+<pre>INSERT INTO bien_immobilier(reference,type_bien,adresse,quartier,loyer_mensuel_fcfa,proprietaire_id,statut)
+VALUES
+  ('IMM-0001','APPARTEMENT','Rue de la Paix, Yaoundé','Bastos',150000,1,'DISPONIBLE'),
+  ('IMM-0002','STUDIO','Avenue Kennedy, Douala','Akwa',80000,2,'DISPONIBLE'),
+  ('IMM-0003','VILLA','Rue des Fleurs, Yaoundé','Mfandena',350000,1,'DISPONIBLE');</pre>
+
+<h3 class="sub-head">Locataires</h3>
+<pre>INSERT INTO locataire(nom,prenom,telephone,email,num_piece,profession,caution_versee) VALUES
+  ('Fotso','Alain','+237655112233','a.fotso@mail.cm','CNI-CM-100','Ingénieur',300000),
+  ('Biya','Marie','+237677445566','m.biya@mail.cm','CNI-CM-101','Comptable',160000);</pre>
+
+<h3 class="sub-head">Contrats de bail</h3>
+<pre>INSERT INTO contrat_bail(bien_id,locataire_id,date_debut,date_fin,loyer_mensuel_fcfa,jour_echeance,statut)
+VALUES
+  (1,1,'2024-01-01',NULL,150000,5,'ACTIF'),
+  (2,2,'2024-03-01','2024-08-31',80000,5,'ACTIF');</pre>
+
+<h3 class="sub-head">Paiements</h3>
+<pre>INSERT INTO paiement_loyer(contrat_id,mois_concerne,montant_paye,date_paiement,mode,numero_quittance,penalite_retard)
+VALUES
+  (1,'2024-01',150000,'2024-01-04','VIREMENT','QT-2024-01-001',0),
+  (1,'2024-02',150000,'2024-02-03','ESPECES','QT-2024-02-001',0),
+  (2,'2024-03',80000,'2024-03-05','MOBILE_MONEY','QT-2024-03-001',0);</pre>
+
+<!-- ══════════════════════════════════════════════════════
+     §15 — ERREURS
+══════════════════════════════════════════════════════ -->
+<h2 class="section-head" id="s15">15. Résolution des erreurs courantes</h2>
+
+<table class="test-table">
+  <thead><tr><th>Erreur</th><th>Cause probable</th><th>Solution</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><code>Communications link failure</code></td>
+      <td>MySQL non démarré ou port 3306 incorrect</td>
+      <td>Démarrer MySQL dans XAMPP. Vérifier l'URL dans <code>web.xml</code>.</td>
+    </tr>
+    <tr>
+      <td><code>ClassNotFoundException: com.mysql.cj.jdbc.Driver</code></td>
+      <td>mysql-connector absent du WAR</td>
+      <td>Vérifier que <code>mysql-connector-j-8.0.33.jar</code> est dans <code>WEB-INF/lib/</code> du WAR.</td>
+    </tr>
+    <tr>
+      <td>Page blanche / 500 au démarrage</td>
+      <td>Tomcat version 9 (Jakarta EE 8) incompatible</td>
+      <td>Utiliser Tomcat 10.1+ pour Jakarta EE 10. Vérifier les logs <code>catalina.out</code>.</td>
+    </tr>
+    <tr>
+      <td>JSP ne se compile pas (<code>el-api</code> manquant)</td>
+      <td>Tomcat standalone sans servlet/jsp API</td>
+      <td>Les API sont fournies par Tomcat. S'assurer que la dépendance <code>jakarta.jakartaee-api</code>
+      est en scope <code>provided</code>.</td>
+    </tr>
+    <tr>
+      <td>PDF vide / 0 octet</td>
+      <td>Entité non chargée (NPE dans iText)</td>
+      <td>Vérifier que le paiement/contrat a bien ses associations chargées (méthode
+      <code>findByIdWithDetails</code> dans le DAO).</td>
+    </tr>
+    <tr>
+      <td>CSV encodage cassé dans Excel</td>
+      <td>Absence BOM UTF-8</td>
+      <td>Le <code>CsvExporter</code> envoie bien <code>0xEF 0xBB 0xBF</code> en tête. Ouvrir
+      Excel → Données → À partir du texte (UTF-8).</td>
+    </tr>
+    <tr>
+      <td><code>[SmsService] Modem GSM non disponible</code></td>
+      <td>Port COM incorrect ou modem absent</td>
+      <td>Vérifier dans le Gestionnaire de périphériques le port assigné au modem.
+      Adapter <code>-Dsms.modem.port</code>. Les boutons SMS restent désactivés.</td>
+    </tr>
+    <tr>
+      <td>Icônes Lucide non affichées</td>
+      <td>Pas d'accès internet au CDN</td>
+      <td>Télécharger <code>lucide.min.js</code> et le servir localement depuis
+      <code>WEB-INF/static/lucide.min.js</code>, puis adapter le <code>&lt;script src&gt;</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="callout tip" style="margin-top:2rem">
+  <span class="callout-icon">✅</span>
+  <div><strong>Checklist finale :</strong> La session expire après 30 minutes d'inactivité.
+  Les JSP dans <code>WEB-INF/</code> ne sont pas accessibles directement.
+  Toutes les URLs <code>/servlet/*</code>, <code>/dashboard</code>, <code>/sms</code>
+  sont protégées par le <code>SecurityFilter</code>.</div>
+</div>
+
+<p style="text-align:center;color:var(--gray-400);font-size:12px;margin-top:3rem;padding-top:1.5rem;border-top:1px solid var(--gray-200)">
+  Agence Immobilière · Guide de Tests v1.0 · Licence 3 · Groupe 14 · ICT 318 · 2024–2025
+</p>
+
+</div><!-- content-inner -->
+</main>
+</div><!-- layout -->
+</body>
+</html>

@@ -6,15 +6,15 @@
 <t:layout title="Biens immobiliers" activeMenu="biens">
 
     <c:if test="${not empty success}">
-        <div class="alert alert-success">✅ ${success}</div>
+        <div class="alert alert-success"><i data-lucide="check-circle-2"></i> ${success}</div>
     </c:if>
     <c:if test="${not empty error}">
-        <div class="alert alert-danger">❌ ${error}</div>
+        <div class="alert alert-danger"><i data-lucide="x-circle"></i> ${error}</div>
     </c:if>
 
     <div class="page-header">
         <div>
-            <h2>🏠 Biens immobiliers</h2>
+            <h2><i data-lucide='building'></i> Biens immobiliers</h2>
             <p>${fn:length(biens)} bien(s) dans le parc</p>
         </div>
         <a href="${pageContext.request.contextPath}/servlet/biens?action=new"
@@ -58,7 +58,7 @@
                         <c:when test="${empty biens}">
                             <tr><td colspan="8">
                                 <div class="empty-state">
-                                    <div class="icon">🏚</div>
+                                    <div class="empty-icon"><i data-lucide="building"></i></div>
                                     <p>Aucun bien enregistré pour ce filtre</p>
                                 </div>
                             </td></tr>
@@ -96,14 +96,14 @@
                                     <td>
                                         <div class="td-actions">
                                             <a href="${pageContext.request.contextPath}/servlet/biens?action=edit&id=${b.id}"
-                                               class="btn btn-ghost btn-sm">✏️ Modifier</a>
+                                               class="btn btn-ghost btn-sm"><i data-lucide="pencil"></i> Modifier</a>
                                             <form method="post"
                                                   action="${pageContext.request.contextPath}/servlet/biens"
                                                   onsubmit="return confirm('Supprimer ce bien ?');"
                                                   style="margin:0;">
                                                 <input type="hidden" name="action" value="delete"/>
                                                 <input type="hidden" name="id"     value="${b.id}"/>
-                                                <button type="submit" class="btn btn-danger btn-sm">🗑</button>
+                                                <button type="submit" class="btn btn-danger btn-sm"><i data-lucide="trash-2"></i></button>
                                             </form>
                                         </div>
                                     </td>

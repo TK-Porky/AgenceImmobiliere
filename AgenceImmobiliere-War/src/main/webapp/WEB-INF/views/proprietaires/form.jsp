@@ -7,7 +7,7 @@
 
     <div class="page-header">
         <div>
-            <h2>${empty proprietaire.id ? '👤 Nouveau propriétaire' : '✏️ Modifier — '.concat(proprietaire.nom)}</h2>
+            <h2>${empty proprietaire.id ? 'Nouveau propriétaire' : 'Modifier — '.concat(proprietaire.nom)}</h2>
             <p>Renseignez les coordonnées du propriétaire</p>
         </div>
         <a href="${pageContext.request.contextPath}/servlet/proprietaires"
@@ -16,7 +16,7 @@
 
     <c:if test="${not empty errors}">
         <div class="alert alert-danger">
-            ❌ <strong>Erreurs de validation :</strong>
+            <i data-lucide='x-circle'></i> <strong>Erreurs de validation :</strong>
             <ul style="margin:.4rem 0 0 1.2rem;">
                 <c:forEach var="err" items="${errors}">
                     <li>${err}</li>
@@ -27,7 +27,7 @@
 
     <div class="card">
         <div class="card-header">
-            <span>📋</span>
+            <i data-lucide="clipboard-list"></i>
             <h3>Informations du propriétaire</h3>
         </div>
         <div class="card-body">
@@ -92,7 +92,7 @@
 
                 <div class="form-actions">
                     <button type="submit" class="btn btn-primary">
-                        ${empty proprietaire.id ? '✅ Enregistrer' : '💾 Mettre à jour'}
+                        ${empty proprietaire.id ? 'Enregistrer' : 'Mettre à jour'}
                     </button>
                     <a href="${pageContext.request.contextPath}/servlet/proprietaires"
                        class="btn btn-ghost">Annuler</a>

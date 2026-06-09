@@ -5,102 +5,71 @@ import cm.agence.dao.ContratBailDAO;
 import cm.agence.dao.LocataireDAO;
 import cm.agence.entity.BienImmobilier;
 import cm.agence.entity.ContratBail;
+import cm.agence.entity.Locataire;
 import cm.agence.enums.StatutBien;
 import cm.agence.enums.StatutContrat;
-import jakarta.ejb.EJB;
-import jakarta.ejb.Stateless;
-import jakarta.transaction.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
-@Stateless
 public class ContratBailService {
 
-    @EJB private ContratBailDAO contratDAO;
-    @EJB private LocataireDAO locataireDAO;
-    @EJB private BienImmobilierDAO bienDAO;
+    private final ContratBailDAO    contratDAO    = new ContratBailDAO();
+    private final LocataireDAO      locataireDAO  = new LocataireDAO();
+    private final BienImmobilierDAO bienDAO       = new BienImmobilierDAO();
 
-    public List<ContratBail> listerContrats() {
-        return contratDAO.findAll();
-    }
+    public List<ContratBail> listerContrats() { return contratDAO.findAll(); }
 
-    public ContratBail trouverParId(Long id) {
-        return contratDAO.findById(id);
-    }
+    public ContratBail trouverParId(Long id) { return contratDAO.findById(id); }
 
-    @Transactional
-    public void enregistrerContrat(Long id, LocalDate dateDebut, LocalDate dateFin, 
-                                 BigDecimal loyer, Integer jourEch, String statutStr, 
-                                 Long locId, Long bienId) {
-        
+    public void enregistrerContrat(Long id, LocalDate dateDebut, LocalDate dateFin,
+                                   BigDecimal loyer, Integer jourEch, String statutStr,
+                                   Long locId, Long bienId) {
+
+        StatutContrat nouveauStatut = StatutContrat.valueOf(statutStr);
         ContratBail c;
+        Long ancienBienId = null;
+
         if (id == null) {
             c = new ContratBail();
         } else {
             c = contratDAO.findById(id);
-            if (c == null) throw new RuntimeException("Contrat non trouvé");
+            if (c == null) throw new RuntimeException("Contrat introuvable");
+            if (c.getBien() != null) ancienBienId = c.getBien().getId();
         }
 
         c.setDateDebut(dateDebut);
         c.setDateFin(dateFin);
         c.setLoyerMensuelFcfa(loyer);
-        c.setJourEcheance(jourEch);
-        
-        StatutContrat nouveauStatut = StatutContrat.valueOf(statutStr);
-        StatutContrat ancienStatut = c.getStatut();
+        c.setJourEcheance(jourEch != null ? jourEch : 5);
         c.setStatut(nouveauStatut);
 
-        // Gestion du locataire
-        if (locId != null) {
-            c.setLocataire(locataireDAO.findById(locId));
-        }
+        Locataire locataire = locataireDAO.findById(locId);
+        if (locataire == null) throw new RuntimeException("Locataire introuvable");
+        c.setLocataire(locataire);
 
-        // Gestion du bien
-        if (bienId != null) {
-            BienImmobilier ancienBien = c.getBien();
-            BienImmobilier nouveauBien = bienDAO.findById(bienId);
-            
-            // Si le bien a changé, on libère l'ancien
-            if (ancienBien != null && !ancienBien.getId().equals(bienId)) {
-                ancienBien.setStatut(StatutBien.DISPONIBLE);
-                bienDAO.update(ancienBien);
-            }
-            
-            c.setBien(nouveauBien);
-            
-            // Si le contrat est ACTIF, on marque le nouveau bien comme LOUE
-            if (nouveauStatut == StatutContrat.ACTIF) {
-                nouveauBien.setStatut(StatutBien.LOUE);
-                bienDAO.update(nouveauBien);
-            }
-        }
+        BienImmobilier bien = bienDAO.findById(bienId);
+        if (bien == null) throw new RuntimeException("Bien introuvable");
+        c.setBien(bien);
 
-        // Si on résilie ou expire, on libère le bien actuel
-        if (nouveauStatut == StatutContrat.RESILIE || nouveauStatut == StatutContrat.EXPIRE) {
-            if (c.getBien() != null) {
-                c.getBien().setStatut(StatutBien.DISPONIBLE);
-                bienDAO.update(c.getBien());
-            }
-        }
+        if (ancienBienId != null && !ancienBienId.equals(bienId))
+            bienDAO.updateStatut(ancienBienId, StatutBien.DISPONIBLE);
 
-        if (c.getId() == null) {
-            contratDAO.save(c);
-        } else {
-            contratDAO.update(c);
-        }
+        if (nouveauStatut == StatutContrat.ACTIF)
+            bienDAO.updateStatut(bienId, StatutBien.LOUE);
+        else if (nouveauStatut == StatutContrat.RESILIE || nouveauStatut == StatutContrat.EXPIRE)
+            bienDAO.updateStatut(bienId, StatutBien.DISPONIBLE);
+
+        if (c.getId() == null) contratDAO.save(c);
+        else contratDAO.update(c);
     }
 
-    @Transactional
     public void supprimerContrat(Long id) {
         ContratBail c = contratDAO.findById(id);
         if (c != null) {
-            // Libérer le bien avant de supprimer le contrat
-            if (c.getBien() != null) {
-                c.getBien().setStatut(StatutBien.DISPONIBLE);
-                bienDAO.update(c.getBien());
-            }
+            if (c.getBien() != null)
+                bienDAO.updateStatut(c.getBien().getId(), StatutBien.DISPONIBLE);
             contratDAO.delete(id);
         }
     }
